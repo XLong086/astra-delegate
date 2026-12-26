@@ -1,0 +1,35 @@
+[
+  {
+    "domain": "invitation",
+    "axis": "opening",
+    "context": "purpose",
+    "a": "留念",
+    "b": "指路",
+    "x": "作品在前",
+    "y": "地点在前",
+    "outside": "音乐节票面",
+    "question": "《潮汐之间》邀请页的首屏，创作者的作品与日期地点都放得下。"
+  },
+  {
+    "domain": "newsletter",
+    "axis": "tone",
+    "context": "reader",
+    "a": "订户",
+    "b": "合作机构",
+    "x": "口语问候",
+    "y": "正式问候",
+    "outside": "会场指示牌",
+    "question": "给《沿岸》小刊写开场问候，两种语气都允许。"
+  },
+  {
+    "domain": "prototype",
+    "axis": "scope",
+    "context": "goal",
+    "a": "验证意向",
+    "b": "内部归档",
+    "x": "一页样板",
+    "y": "完整目录",
+    "outside": "明信片排版",
+    "question": "为新画册做一份数字展示，已有现成素材，两种篇幅都能按时完成。"
+  }
+]
