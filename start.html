@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Astra Delegate · 个人判断练习室</title>
+<style>
+:root {
+  --ink:#142f33; --quiet:#496368; --main:#105950; --tint:#e5efea;
+  --cream:#f8f7f1; --line:#d8dfd7; --white:#fffefa; --rust:#a14226;
+  --ser:"Songti SC", "Noto Serif CJK SC", "STSong", serif;
+}
+* {box-sizing:border-box}
+body {margin:0; color:var(--ink); background:var(--cream); font:16px/1.6 system-ui,-apple-system,"PingFang SC","Microsoft Yahei",sans-serif}
+h1,h2,h3,p,figure,blockquote,fieldset {margin:0}
+h1 {font:700 clamp(32px,3.55vw,48px)/1.28 var(--ser);letter-spacing:-.03em}
+h2 {font-size:20px;line-height:1.4;letter-spacing:-.02em}
+h3 {font-size:16px;line-height:1.55}
+p {text-wrap:pretty}
+input,select,button,textarea {font:inherit;color:inherit;max-width:100%}
+input,select,textarea {background:white;border-radius:7px;border:1px solid #99aea8;padding:9px 11px;font-size:15px;line-height:1.6}
+input:not([type=checkbox]),select,textarea {width:100%;min-width:0}
+input[type=checkbox] {accent-color:var(--main);width:17px;height:17px;margin:0 5px 0 0;vertical-align:-3px;cursor:pointer}
+textarea {resize:vertical;min-height:120px}
+button, summary, select, label {cursor:pointer}
+button {border-radius:8px;border:1px solid #aec0bc;background:transparent;line-height:1.4;font-size:14px;padding:10px 15px;font-weight:570}
+button:hover:not(:disabled) {color:var(--main);background:var(--tint)}
+button:disabled {opacity:.5;cursor:default}
+button.primary {background:var(--main);border-color:var(--main);color:white}
+button.primary:hover:not(:disabled) {background:#123e40;color:#fff}
+button.link {border:0;padding:6px 3px;color:var(--main);text-decoration:underline;text-underline-offset:4px}
+button.danger {color:var(--rust)}
+:focus-visible {outline:3px solid #d4774d;outline-offset:3px}
+[hidden] {display:none!important}
+.frame {max-width:1184px;margin-inline:auto;padding-inline:34px}
+header {border-bottom:1px solid var(--line);background:#fffefa}
+header .frame,.brand,.nav,.line,.buttons,.total,.headings {display:flex;align-items:center;gap:12px}
+header .frame,.line,.headings {justify-content:space-between}
+header .frame {min-height:75px}
+.brand {font-weight:700;letter-spacing:-.8px;font-size:21px;gap:10px;white-space:nowrap}
+.brand svg {width:34px;height:34px}
+.nav {gap:4px}
+.nav button {border:0;border-radius:30px;font-weight:560;padding:9px 16px}
+.nav button[aria-current=page] {background:var(--tint);color:var(--main)}
+.capsule {font-size:12px;color:#315c56;white-space:nowrap}
+.capsule:before {content:"";display:inline-block;width:7px;height:7px;background:#50846a;border-radius:50%;margin-right:7px;vertical-align:1px}
+.headings {padding-block:36px 25px;align-items:flex-end;flex-wrap:wrap}
+.headings p {max-width:850px;color:var(--quiet);font-size:16px;margin-top:10px}
+.eyebrow {display:block;font-size:12px;font-weight:690;letter-spacing:1.8px;color:var(--rust);margin-bottom:10px}
+.small {font-size:13px;color:var(--quiet)}
+.sub {font-size:15px;color:var(--quiet)}
+.buttons {flex-wrap:wrap;gap:10px}
+.grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.16fr);min-width:0}
+.panel {border:1px solid var(--line);background:var(--white);border-radius:18px;overflow:hidden;box-shadow:0 10px 36px #132e3506}
+.controls {padding:27px 32px 29px}
+.segment {display:flex;flex-wrap:wrap;gap:4px;border-radius:10px;background:#efefe9;padding:4px}
+.segment button {padding:9px 7px;border:0;border-radius:7px;color:#4b5f5c;flex:1;white-space:nowrap}
+.segment button[aria-pressed=true] {color:#fff;background:#1a4a48}
+.segment.top button {padding-inline:16px}
+.rule {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-top:12px;min-height:33px}
+.rule p {font-size:14px}
+.rule .link {font-size:13px}
+.ask {display:block;font-size:15px;font-weight:630;margin-bottom:6px}
+.space {margin-top:18px}
+.tick {display:block;font-size:14px;margin-top:14px}
+#opinion {margin-top:19px;border-block:1px solid var(--line);padding-block:12px;display:grid;grid-template-columns:70px 1fr;gap:6px 8px;font-size:14px;line-height:1.65}
+#opinion b {color:var(--quiet);font-weight:520}
+#bound {font-weight:600;color:var(--rust)}
+.actions {padding-top:18px;justify-content:space-between}
+.canvas {background:#113c40;display:flex;flex-direction:column;justify-content:space-between;gap:19px;padding:25px 32px;color:#dfeee4;min-width:0}
+.canvas .line {font-size:13px;color:#c9ded5}
+.canvas .line:last-child {justify-content:center;text-align:center}
+#scene {display:flex;align-items:center;justify-content:center;gap:16px;flex:1;min-width:0}
+.paper {width:100%;max-width:375px;min-width:0;color:#193436;box-shadow:0 12px 28px #001c2460;background:#fff8e7;border-radius:4px;overflow:hidden;display:flex;flex-direction:column}
+.paper .art {flex:1;overflow:hidden;min-height:56px;position:relative}
+.paper .art svg {position:absolute;inset:0;width:100%;height:100%}
+.paper .type {padding:16px 20px 18px}
+.paper .type small {display:block;font-size:11px;font-weight:620;color:#824127;letter-spacing:1.6px}
+.paper .type strong {display:block;font:700 30px/1.4 var(--ser);letter-spacing:4px;margin:4px 0 8px}
+.invite {height:356px}
+.invite .info {display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:3px;padding-top:10px;border-top:1px solid #bdbba9;line-height:1.4;font-size:15px;font-weight:600}
+.invite .info span:first-child {font:600 14px/1.55 ui-monospace,monospace}
+.invite.reverse .art {order:2}
+.invite.reverse .type {display:flex;flex-direction:column}
+.invite.reverse strong {order:3;font-size:20px;letter-spacing:1px;margin:10px 0 0}
+.invite.reverse .info {flex-direction:column;align-items:start;border:0;border-bottom:1px solid #bdbba9;padding-bottom:10px;font-size:25px}
+.invite.reverse .info span:first-child {font-size:18px}
+.flag {order:-1;text-align:center;background:#ae4628;color:white;font-size:13px;font-weight:600;padding:5px}
+.duo .paper {flex:1 1 0;max-width:240px}
+.duo .invite {height:306px}
+.duo .type {padding:13px}
+.duo .type small {letter-spacing:.6px;font-size:10px}
+.duo .type strong {font-size:22px;letter-spacing:1px}
+.duo .invite.reverse strong {font-size:17px}
+.duo .invite.reverse .info {font-size:19px}
+.duo .invite .info span:first-child,.duo .invite .info {font-size:13px}
+.advice {max-width:370px}
+.advice strong {font:700 30px/1.45 var(--ser);display:block;margin-bottom:16px;color:#ffdab2}
+.advice p {font-size:16px;line-height:1.85}
+.note,.catalog {min-height:295px}
+.note .type,.catalog .type {border-top:7px solid #d66e49;padding:24px 25px}
+.note .type strong,.catalog .type strong {letter-spacing:0;font-size:24px;margin-top:10px;padding:5px 0 10px;border-bottom:1px solid #a4af9c}
+.note .words {font-size:17px;line-height:1.9;margin:15px 0 0;white-space:pre-line}
+.note .mark {font:italic 28px var(--ser);color:#965437}
+.catalog .book {display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-block:18px}
+.catalog .book i {height:88px;background:repeating-linear-gradient(65deg,#e49c73 0 7px,#903d2d 7px 13px)}
+.catalog .book i:nth-child(2){background:repeating-radial-gradient(circle at 100% 50%,#2d5f59 0 9px,#72a387 9px 17px)}
+.catalog .book i:nth-child(3){background:repeating-linear-gradient(-20deg,#e0ad58 0 9px,#e0d5a5 9px 17px)}
+.catalog .book i:only-child{grid-column:1/-1;background:repeating-radial-gradient(ellipse at 95% 90%,#215553 0 14px,#6e9983 14px 27px,#efb771 27px 47px)}
+.duo .note .type,.duo .catalog .type {padding:12px}
+.duo .note .words {font-size:14px}
+.duo .note .type strong,.duo .catalog .type strong {font-size:18px}
+.duo .catalog .book {gap:4px}
+.hint {margin:19px 0;color:#4d6363;font-size:14px}
+.hint strong {color:var(--main)}
+.builder {grid-template-columns:1.15fr 1fr}
+.padded {padding:28px 30px}
+.padded + .padded {background:#e7efe9}
+.formgrid {display:grid;grid-template-columns:1fr 1fr;gap:15px}
+form label, .editlabel {display:block;font-size:14px;font-weight:590}
+form input,form select {display:block;margin-top:5px;font-weight:450}
+.formrow {display:grid;grid-template-columns:135px 1fr;gap:12px}
+.builder details {margin-top:18px;font-size:14px}
+summary {color:var(--main);font-weight:560}
+details p {margin:10px 0}
+.more {margin:18px 0 0}
+.sheet {border-radius:10px;background:#fffefa;overflow:hidden;border:1px solid #cfdad2;padding:20px 22px;overflow-wrap:anywhere;box-shadow:0 8px 20px #143c4010}
+.sheet blockquote {font:670 23px/1.6 var(--ser);margin:9px 0 14px}
+.sheet .bar {height:1px;background:var(--line);margin:14px 0}
+.sheet ul {margin:10px 0;padding-left:20px;line-height:1.75;font-size:14px}
+.sheet ul li + li {margin-top:5px}
+#formMessage,#importMessage {margin-top:10px;font-size:14px;color:var(--rust)}
+#practice,.transfer {margin-top:18px}
+.ruleitem {border:1px solid var(--line);background:#fff;padding:15px 16px;border-radius:10px;overflow-wrap:anywhere}
+.ruleitem + .ruleitem {margin-top:12px}
+.ruleitem .summary {flex:1;min-width:0}
+.ruleitem .line {align-items:start}
+.ruleitem .small {margin-top:6px}
+.ruleitem .buttons {justify-content:end;margin-top:6px}
+.ruleitem b {font-size:16px}
+.ruleitem input {flex:none;margin-top:6px}
+.rulelist {max-height:596px;overflow:auto;padding:4px}
+#empty {padding:24px 5px 16px;font-size:15px}
+#outText {margin-top:10px;color:#163638;font-size:14px;background:#fffefa;overflow-wrap:anywhere}
+#outText:placeholder-shown {min-height:96px}
+.import-label input {display:block;font-size:13px;margin-block:8px}
+.total span {font:600 27px var(--ser)}
+footer.frame {display:flex;align-items:flex-start;justify-content:space-between;margin-top:30px;padding-block:18px 34px;color:var(--quiet);font-size:13px;gap:20px;border-top:1px solid var(--line)}
+footer p {max-width:760px}
+footer small {font:13px/1.7 ui-monospace,monospace;white-space:nowrap}
+.toast {position:fixed;pointer-events:none;bottom:14px;width:max-content;max-width:min(92%,560px);left:50%;transform:translateX(-50%);background:#092f34;color:white;padding:12px 20px;font-size:14px;box-shadow:0 12px 25px #112e3a33;border-radius:9px;z-index:5}
+@media(max-width:980px){
+.frame{padding-inline:22px}.controls,.padded{padding:22px}.canvas{padding:20px}.grid{grid-template-columns:1fr 1fr}
+.nav button{padding:8px 13px}.capsule{display:none}.headings{padding-block:26px 20px}.headings .segment{width:100%}
+.segment.top button{padding-inline:9px}.formrow{grid-template-columns:112px 1fr}.duo .type{padding:10px}.duo .type small{letter-spacing:0;font-size:9px}
+.duo .invite .info span:first-child,.duo .invite .info{font-size:12px}.duo .type strong{font-size:19px}.duo .invite.reverse .info{font-size:17px}
+}
+@media(max-width:760px){
+.frame{padding-inline:17px}header .frame{display:block;padding-block:15px 10px}.brand{font-size:20px}.brand svg{width:30px;height:30px}
+.nav{margin-top:12px;justify-content:space-between}.nav button{flex:1;padding:10px 4px;border-radius:9px;font-size:14px}
+.grid,.builder{grid-template-columns:minmax(0,1fr)}h1{font-size:clamp(26px,6.9vw,34px)}
+.headings{padding-block:24px 14px;gap:15px}.headings p{font-size:15px;margin-top:7px}.eyebrow{font-size:11px;margin-bottom:6px}
+.controls,.padded{padding:19px}.canvas{padding:15px;min-height:379px}.invite{height:312px}.duo .invite{height:277px}
+.duo .paper{max-width:236px}.duo .type{padding:10px 8px}.duo .invite .info span:first-child,.duo .invite .info{font-size:11px}
+.duo .flag{font-size:11px}.duo .type small{font-size:9px}#scene{gap:10px}.space{margin-top:15px}.actions{padding-top:14px}
+.segment button{font-size:14px;min-height:39px}.line,.buttons{gap:8px}.headings .segment.top button{font-size:14px}.formrow{grid-template-columns:107px 1fr;gap:8px}
+footer.frame{display:block;margin-top:18px}footer small{display:block;margin-top:10px}.sheet{padding:16px}.sheet blockquote{font-size:20px}
+}
+@media(max-width:380px){
+.frame{padding-inline:11px}.controls,.padded{padding:14px}.canvas{padding:13px}.duo .type strong{font-size:17px}.duo .note .type,.duo .catalog .type{padding:9px}
+.duo .note .type strong,.duo .catalog .type strong{font-size:16px}.duo .note .words{font-size:13px}.tick,.segment button,.headings .segment.top button{font-size:13px}
+.segment button,.headings .segment.top button{padding-inline:4px}.formgrid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header><div class="frame">
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 40 40">
+    <rect width="40" height="40" rx="12" fill="#144f4c"/>
+    <path d="M19 5Q21 19 35 21Q21 23 19 36Q17 23 5 21Q17 19 19 5" fill="#fff8df"/>
+    <circle cx="30" cy="10" r="4" fill="#f29b65"/>
+  </svg>Astra Delegate</div>
+  <nav class="nav" aria-label="练习室">
+    <button data-page="studio" aria-current="page">换个条件</button>
+    <button data-page="write">做判断卡</button>
+    <button data-page="carry">带走卡片 <span id="count">0</span></button>
+  </nav>
+  <span class="capsule">不联网 · 刷新即清空</span>
+</div></header>
+<noscript>此离线练习室需要 JavaScript。你也可以直接使用同目录的说明和技能。</noscript>
+<main class="frame">
+<section id="studio">
+  <div class="headings">
+    <div><span class="eyebrow">01　/　用虚构任务试一试</span>
+      <h1>换个条件，你还会这样选吗？</h1>
+      <p>切换用途和委托范围，看看哪些选择应该改变，哪些要留给你。</p></div>
+    <div class="segment top" role="group" aria-label="虚构案例">
+      <button data-case="0">展览邀请</button><button data-case="1">编辑通知</button><button data-case="2">产品样板</button>
+    </div>
+  </div>
+  <div class="grid panel">
+    <div class="controls">
+      <h2 id="question"></h2>
+      <div class="rule"><p id="habit"></p><button id="flip" class="link">换一种习惯</button></div>
+      <div class="space">
+        <span class="ask" id="purpose"></span>
+        <div class="segment" role="group" aria-labelledby="purpose">
+          <button data-purpose="0"></button><button data-purpose="1"></button><button data-purpose="2">还没定</button>
+        </div>
+      </div>
+      <div class="space">
+        <span class="ask" id="mandate">这次交给助手做到哪一步？</span>
+        <div class="segment" role="group" aria-labelledby="mandate">
+          <button data-mode="pick">替我选稿</button><button data-mode="hold">我来拍板</button><button data-mode="advice">只给建议</button>
+        </div>
+      </div>
+      <label class="tick"><input type="checkbox" id="exception"><span id="exceptionLabel"></span></label>
+      <div id="opinion" aria-live="polite" aria-atomic="true">
+        <b>通常偏好</b><span id="prediction"></span>
+        <b>这次建议</b><span id="suggestion"></span>
+        <b>执行边界</b><span id="bound"></span>
+      </div>
+      <div class="buttons actions"><button class="primary" id="use">以这条习惯为起点 →</button>
+        <button class="link" id="reset">恢复示例</button></div>
+    </div>
+    <div class="canvas">
+      <div class="line"><span id="mode"></span><span>虚构示例</span></div>
+      <div id="scene"></div>
+      <div class="line" id="caption"></div>
+    </div>
+  </div>
+  <p class="hint"><strong>想从自己的事情开始？</strong> 打开“做判断卡”。只记一个会影响下次工作的条件，不用上传聊天记录。</p>
+</section>
+<section id="write" hidden>
+  <div class="headings"><div><span class="eyebrow">02　/　把一个决定讲清楚</span>
+    <h1>从你常做的一件事开始。</h1><p>把名字、客户资料和具体地点删掉，只留下什么条件让你改变选择。</p></div>
+    <button id="new">从空白开始</button></div>
+  <div class="grid panel builder">
+    <form id="editor" class="padded" autocomplete="off">
+      <div class="formgrid">
+        <label>哪一类工作？<select id="domain">
+          <option value="writing">日常写稿</option><option value="invitation">展览邀请</option><option value="newsletter">编辑通知</option>
+          <option value="prototype">产品样板</option><option value="design">设计取舍</option><option value="other">其他</option>
+        </select></label>
+        <label>要做什么决定？<select id="axis">
+          <option value="tone">语气</option><option value="opening">开头</option><option value="closing">结尾</option>
+          <option value="scope">制作范围</option><option value="layout">排版</option><option value="choice">方案选择</option>
+        </select></label>
+      </div>
+      <div class="space"><div class="ask">什么情况下适用？</div><div class="formrow">
+        <select aria-label="适用条件类型" id="whenKey">
+          <option value="purpose">用途</option><option value="reader">读者</option><option value="audience">受众</option>
+          <option value="goal">目标</option><option value="time">时间</option><option value="context">其他情境</option>
+        </select>
+        <input id="when" maxlength="64" required aria-label="适用条件" placeholder="例如，向老读者报近况"></div></div>
+      <label class="space">通常你会怎么选？<input id="choice" maxlength="240" required placeholder="例如，直接写变化，结尾留一句问候"></label>
+      <div class="space"><div class="ask">遇到什么情况要停用？ <span class="small">选填</span></div>
+        <div class="formrow">
+          <select aria-label="例外条件类型" id="unlessKey">
+            <option value="exception">特殊情形</option><option value="venue">场地</option><option value="time">时间</option>
+            <option value="change">变动</option><option value="reader">读者</option>
+          </select>
+          <input id="unless" maxlength="64" aria-label="例外条件" placeholder="例如，紧急改期"></div>
+      </div>
+      <div class="space" id="pairPanel" hidden>
+        <div class="bar"></div>
+        <h3>只换一个条件，再写一条</h3>
+        <p class="small">当前的例外只属于第一张卡。第二张卡会单独保存，可分别修改或移除。</p>
+        <label class="space"><span id="changedKey">变化后的条件</span><input id="otherWhen" maxlength="64" placeholder="填入另一种情境"></label>
+        <label class="space">那时你会怎么选？<input id="otherChoice" maxlength="240" placeholder="换个条件后想用的方案"></label>
+        <button id="dropPair" type="button" class="link">只保留第一张</button>
+      </div>
+      <div id="formMessage" role="status"></div>
+      <div class="buttons space"><button id="save" type="submit" class="primary">暂存到本页</button><button type="button" id="cancelEdit" hidden>取消修改</button></div>
+      <p class="small more">暂存只在本页有效。请用不含姓名、联系方式和私事的简短描述。关闭前导出你想保留的判断。</p>
+    </form>
+    <div class="padded">
+      <div class="sheet" aria-live="polite"><span class="eyebrow">我的判断　/　预览</span>
+        <blockquote id="preview"></blockquote><p id="exclude" class="sub"></p>
+        <div class="bar"></div><p class="small">仅供判断。本卡不能代表本人同意保存、发出、付款或公开。</p>
+      </div>
+      <div class="space"><h3>再试一个反例</h3><p class="sub" id="opposite"></p></div>
+      <div class="buttons space"><button id="same">还会这样选</button><button id="different">这次会改</button><button id="notYet">还不知道</button></div>
+      <p id="discovery" class="small space" role="status">按你的回答，可以再写一条条件不同的判断。两张卡都由你确认。</p>
+      <details class="more"><summary>看便携卡格式</summary><textarea readonly aria-label="本条便携卡数据" id="json" rows="10"></textarea></details>
+    </div>
+  </div>
+</section>
+<section id="carry" hidden>
+  <div class="headings"><div><span class="eyebrow">03　/　自己掌握的经验</span>
+    <h1>只带走你选中的判断。</h1><p>带进新对话，或下载成便携卡文件。检查文字里有没有不想被别的助手看到的内容。</p></div></div>
+  <div class="grid panel builder">
+    <div class="padded">
+      <div class="line"><h2>当前页面</h2><button id="wipe" class="link danger">全部清空</button></div>
+      <p id="empty">这里还没有卡。可以先写一张，或在下方选择一个便携卡文件。</p>
+      <div class="rulelist" id="rulelist"></div>
+      <div class="buttons space"><button class="primary" id="add">新写一张</button><button id="none">取消勾选</button></div>
+      <details id="loadBox" class="more"><summary>从本机读入便携卡</summary>
+        <p class="small">只读你选中的 JSON 文件，至多 64 KiB、32 张卡。新卡默认不勾选。校验通过只代表格式正确，请逐条审阅。</p>
+        <label class="import-label">选择文件<input id="import" type="file" accept="application/json,.json"></label>
+        <p id="importMessage" role="status"></p>
+      </details>
+    </div>
+    <div class="padded">
+      <div class="total"><h2>将带走</h2><span id="selected">0</span> 条</div>
+      <p id="overlap" class="sub space"></p>
+      <textarea id="outText" aria-label="带入新对话的文字" readonly rows="9" placeholder="勾选一张卡，再检查即将提供给助手的内容。"></textarea>
+      <div class="buttons space">
+        <button id="copy" class="primary">复制文字</button><button id="download">下载 JSON</button>
+      </div>
+      <p class="small more">只会写入剪贴板或下载文件，不会开启其他应用。交给云端助手时，内容会进入该服务的处理流程。</p>
+      <details class="more"><summary>带到新项目后怎么用？</summary>
+        <p>先把这几条当作本轮参考。想长期保留时，再说明要在哪个项目启用。导入目标助手后，适用条件和操作权限由你重新决定。</p>
+        <p>新情境到来时，先独立做选择，再查看助手的判断。正式盲测需在本地工具中单独启用。</p>
+      </details>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="frame"><p>本页是离线练习与制卡工具，示例按规则切换，不会调用 AI。没有后台、账号或自动存档。想让助手学会自己的习惯，请从一件真实的小事开始。</p><small>Astra Delegate　0.1.0</small></footer>
+<div id="toast" class="toast" role="status" hidden></div>
+<template id="landscape">
+<svg viewBox="0 0 420 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs><linearGradient id="haze" x2="0" y2="1">
+    <stop stop-color="#f2bd8f"/><stop offset="1" stop-color="#ffe5ad"/>
+  </linearGradient></defs>
+  <rect width="420" height="230" fill="#f5c596"/><rect width="420" height="154" fill="url(#haze)"/>
+  <circle cx="255" cy="102" r="56" fill="#cb522e"/>
+  <path fill="#81988a" d="M0 73L32 88 80 93 119 112 137 110 190 132 189 157H0Z"/>
+  <path fill="#476f69" d="M420 37 390 62 374 93 329 105 301 124 263 134 420 152Z"/>
+  <path fill="#427770" d="M0 129H420V230H0Z"/>
+  <path d="M0 132H420M207 137H296M190 143H318M206 149H300M198 156H307M222 164H286M202 174H274" stroke="#ffe1a0" stroke-width="2.5" fill="none"/>
+  <path fill="#275651" d="M0 95 30 97 66 132 114 139 157 154 169 173 0 172Z"/>
+  <path d="M0 155C89 137 135 211 251 173S382 155 420 154V230H0Z" fill="#123d45"/>
+  <g stroke="#8eb39f" fill="none" stroke-width="1">
+    <path d="M0 162C89 144 136 218 250 180S382 162 420 161"/>
+    <path d="M0 169C89 151 136 225 250 187S382 169 420 168"/>
+    <path d="M0 176C89 158 136 232 250 194S382 176 420 175"/>
+    <path d="M0 183C89 165 136 239 250 201S382 183 420 182"/>
+    <path d="M0 190C89 172 136 246 250 208S382 190 420 189"/>
+    <path d="M0 197C89 179 136 253 250 215S382 197 420 196"/>
+  </g>
+  <g transform="translate(111 95)">
+    <path fill="#fff3cd" d="M-8 45 -4 1H4L8 47Z"/>
+    <path fill="#bd492d" d="M-5 14 5 10 6 19 -6 23Z"/>
+    <path fill="#103d41" d="M-8 -7 0 -14 8 -7H5V2H-5V-7Z"/>
+    <path fill="#ffdc94" d="M-3 -6H3V-1H-3Z"/>
+  </g>
+  <path d="M139 55q8 -5 14 2 6 -6 14 -5m-53 -10q5 -3 10 1 5 -5 10 -2M170 66q5 -3 10 2 3 -4 11 -3" stroke="#234945" stroke-linecap="round" stroke-width="2" fill="none"/>
+</svg></template>
+<script>
+"use strict";
+const $ = selector => document.querySelector(selector);
+const all = selector => Array.from(document.querySelectorAll(selector));
+const set = (id, value) => { $(id).textContent = value; };
+const el = (tag, cls, text) => {
+  const item = document.createElement(tag);
+  if (cls) item.className = cls;
+  if (text !== undefined) item.textContent = text;
+  return item;
+};
+let noticeTimer;
+function toast(message) {
+  clearTimeout(noticeTimer);
+  set('#toast', message);
+  $('#toast').hidden = false;
+  noticeTimer = setTimeout(() => { $('#toast').hidden = true; }, 2800);
+}
+const samples = [
+  {domain:'invitation', axis:'opening', label:'邀请页先展示什么？', key:'purpose',
+   prompt:'这张邀请页用来做什么？', conditions:['留念','指路'], options:['作品在前','地点在前'],
+   override:'临时换馆，先提示新地址', exceptional:'两版都先提醒换馆。', exception:{venue:'变更'},
+   reason:['让画面保留这次见面的记忆，时间地点仍然可见。','把时间和地点放在标题上方，方便快速定位。']},
+  {domain:'newsletter', axis:'tone', label:'通知要用什么语气？', key:'reader',
+   prompt:'准备把这份通知交给谁？', conditions:['订户','合作机构'], options:['口语问候','正式问候'],
+   override:'这次是正式函件，优先正式用语', exceptional:'采用正式语气，称呼可另选。', exception:{exception:'正式函件'},
+   reason:['短句开场，保留亲切感，活动信息一次写清。','先问候再列明时间和地点，方便转发。']},
+  {domain:'prototype', axis:'scope', label:'样板要做到什么程度？', key:'goal',
+   prompt:'这次最重要的目的是什么？', conditions:['验证意向','内部归档'], options:['一页样板','完整目录'],
+   override:'明天就要展示，这次限定为一页', exceptional:'只做一页，留两种构图。', exception:{time:'不足'},
+   reason:['挑一件代表作先讲清价值，集中收集反馈。','把候选产品分组，保留不同系列之间的关系。']}
+];
+let example = 0, goal = 0, mode = 'pick', flip = false, exception = false;
+function poster(kind, pick, variant) {
+  const paper = el('div','paper '+['invite','note','catalog'][kind]+(pick?' reverse':''));
+  const type = el('div','type');
+  const prefix = variant ? variant+'　' : '';
+  type.append(el('small','',prefix+['海岸作品展　/　邀请函','沿岸小刊　/　活动信','装帧工作室　/　春季'][kind]));
+  if (kind === 0) {
+    if (exception) paper.append(el('div','flag','地点变更 · 北岸新馆'));
+    const art = el('div','art');
+    art.append($('#landscape').content.cloneNode(true));
+    // Both sheets share the same paint. Give linked gradients unique IDs.
+    const gradient = art.querySelector('linearGradient');
+    gradient.id = 'sky'+(variant || 'S');
+    art.querySelector('rect[fill^="url"]').setAttribute('fill','url(#'+gradient.id+')');
+    const facts = el('div','info');
+    facts.append(el('span','','06.15 · 14:00'),el('span','',exception?'北岸新馆':'南岸展厅'));
+    type.append(el('strong','','潮汐之间'),facts);
+    paper.append(art,type);
+  } else if (kind === 1) {
+    type.append(el('strong','',pick ? (exception && variant==='B'?'诸位好。':'您好！'):'嗨，又见面啦！'));
+    const words = pick ? '本期新书分享会将于周六十点在西楼二层举行。\n期待与您相见。' :
+      '周六十点，来西楼二层一起翻翻新书吧。\n岸上见。';
+    type.append(el('p','words',words),el('div','mark','≈'));
+    paper.append(type);
+  } else {
+    type.append(el('strong','',pick ? '春季装帧目录':(exception && variant==='B'?'留白，也有质感':'封面里的春天')));
+    const book = el('div','book');
+    for (let i=0;i<(pick ? 3:1);i++) book.append(el('i'));
+    if (variant==='B' && exception) book.firstChild.style.backgroundPosition='30px -30px';
+    type.append(book,el('p','sub',pick?'版画、植物与几何，三个系列依次展示。':'先展示一件样品。你会把它带回家吗？'));
+    paper.append(type);
+  }
+  return paper;
+}
+const view = () => {
+  const s = samples[example];
+  const usual = goal===2 ? null : goal ^ Number(flip);
+  const preferred = exception ? (example===2 ? 0 : 1) : (usual ?? 0);
+  return {s,usual,preferred};
+};
+function draw() {
+  const {s,usual,preferred} = view();
+  for (const [key,active] of Object.entries({case:example, purpose:goal, mode})) {
+    all('[data-'+key+']').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[key]===String(active))));
+  }
+  set('#question',s.label);
+  set('#purpose',s.prompt);
+  s.conditions.forEach((name,i)=>set('[data-purpose="'+i+'"]',name));
+  set('#habit',s.conditions.map((name,i)=>name+'时'+s.options[i^Number(flip)]).join('，')+'。');
+  $('#exception').checked = exception;
+  set('#exceptionLabel',s.override);
+  set('#prediction',usual===null?'用途还不清楚，暂时不猜。':s.options[usual]);
+  set('#suggestion',exception ? ['先提醒换馆，常规偏好不变。','这次采用正式语气。','这次只做一页。'][example]:
+    (usual===null?'暂按可改的样稿处理，':'')+s.options[preferred]+'。');
+  set('#bound',({pick:'选定本地示例，未对外发出。',hold:'两版供你选，不替你定稿。',advice:'只解释理由，不制作或发布。'})[mode]);
+  set('#mode',({pick:'所选方案　/　预览',hold:'候选方案　/　等你选',advice:'一条建议'})[mode]);
+  const scene=$('#scene');
+  scene.replaceChildren();
+  scene.classList.toggle('duo',mode==='hold');
+  if (mode==='advice') {
+    const tip=el('div','advice');
+    tip.append(el('strong','',s.options[preferred]+'。'),
+       el('p','',exception?s.override+'。这只影响当下的建议。':s.reason[preferred]));
+    scene.append(tip);
+  } else if (mode==='hold') {
+    const other=exception && example!==0 ? preferred : 1-preferred;
+    scene.append(poster(example,preferred,'A'),poster(example,other,'B'));
+  } else {
+    scene.append(poster(example,preferred,''));
+  }
+  set('#caption',mode==='advice'?'没有生成稿件或写入习惯。':mode==='hold'?'我推荐 A，最终选择留给你。':
+    exception?'这次改选不会覆盖之前的习惯。':usual===null?'当前为可修改的试稿，不添加个人判断。':s.reason[preferred]);
+  $('#use').disabled = usual===null;
+  set('#use',usual===null?'先选一个适用情境':'以这条习惯为起点 →');
+}
+function resetScene(i) {
+  example=i; goal=0; mode='pick'; flip=false; exception=false; draw();
+}
+all('[data-case]').forEach(b=>b.onclick=()=>resetScene(Number(b.dataset.case)));
+all('[data-purpose]').forEach(b=>b.onclick=()=>{goal=Number(b.dataset.purpose);draw();});
+all('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;draw();});
+$('#exception').onchange=e=>{exception=e.target.checked;draw();};
+$('#flip').onclick=()=>{flip=!flip;draw();};
+$('#reset').onclick=()=>resetScene(example);
+
+function go(id) {
+  all('main>section').forEach(s=>s.hidden=s.id!==id);
+  all('.nav button').forEach(b=>{
+    if(b.dataset.page===id) b.setAttribute('aria-current','page');
+    else b.removeAttribute('aria-current');
+  });
+  if (id==='carry') renderCards();
+  const heading = $('#'+id+' h1');
+  heading.tabIndex=-1;
+  heading.focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+all('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));
+
+const format='astra-cards/1';
+const pack = cards=>({format,cards});
+const isObject = obj=>obj!==null && typeof obj==='object' && !Array.isArray(obj);
+const labels={invitation:'展览邀请',newsletter:'编辑通知',prototype:'产品样板',design:'设计取舍',
+  writing:'日常写稿',other:'其他',purpose:'用途',audience:'受众',reader:'读者',time:'时间',change:'变动',
+  venue:'场地',context:'情境',exception:'特殊情形',goal:'目标',axis:'决策',scope:'制作范围',layout:'排版',
+  opening:'开头',tone:'语气',closing:'结尾',choice:'方案选择'};
+const label = k=>Object.hasOwn(labels,k)?labels[k]:k;
+const explain = obj=>Object.entries(obj).map(([k,v])=>label(k)+'为「'+v+'」').join('且');
+const describe = c=>label(c.domain)+' · '+label(c.axis)+'。'+explain(c.when)+'时，倾向「'+c.choice+'」。'+
+  (c.unless.length?'以下任一种情况不沿用，'+c.unless.map(explain).join(' 或 ')+'。':'');
+function check(value, why) {if(!value) throw new Error(why);}
+function code(k) {
+  check(typeof k==='string' && /^[a-z][a-z0-9_-]{0,39}$/.test(k),'类别和条件键需要短英文代号。');
+}
+function textValue(v,n) {
+  check(typeof v==='string' && v.length>0 && Array.from(v).length<=n &&
+    !/[\p{C}\u2028\u2029]/u.test(v) && v.trim()===v && v.normalize('NFC')===v,'请使用非空单行文字，检查长度和不可见字符。');
+}
+function keys(obj,expected) {
+  check(isObject(obj) && Object.keys(obj).sort().join(' ')===(expected.slice().sort().join(' ')) &&
+    Object.keys(obj).length===expected.length && expected.every(k=>Object.hasOwn(obj,k)), '有未知或遗漏的字段。');
+}
+function validateMap(obj) {
+  check(isObject(obj) && Object.keys(obj).length>0 && Object.keys(obj).length<=8,'适用条件应为 1 到 8 项。');
+  Object.entries(obj).forEach(([key,val])=>{code(key);textValue(val,64);});
+}
+const canonical=obj=>JSON.stringify(Object.entries(obj).sort(([a],[b])=>a<b?-1:a>b?1:0));
+const uniqueCard=c=>JSON.stringify([c.domain,c.axis,canonical(c.when),c.unless.map(canonical).sort(),c.choice]);
+function validateCard(c){
+  keys(c,['domain','axis','when','unless','choice']);
+  code(c.domain);code(c.axis);validateMap(c.when);textValue(c.choice,240);
+  check(Array.isArray(c.unless)&&c.unless.length<=5,'例外最多五组。');
+  for (const obj of c.unless) {
+    validateMap(obj);
+    const pairs=Object.entries(obj);
+    check(!pairs.every(([k,v])=>c.when[k]===v),'例外覆盖了全部适用情况，请修改条件。');
+    check(!pairs.some(([k,v])=>Object.hasOwn(c.when,k)&&c.when[k]!==v),'例外与适用条件无法同时成立，请换一个变量。');
+  }
+  check(new Set(c.unless.map(canonical)).size===c.unless.length,'有重复的例外。');
+}
+// Reject ambiguous duplicate keys, including escaped variants, before retaining input.
+function decodePack(raw) {
+  const value=JSON.parse(raw);
+  const stack=[];
+  for(const token of raw.matchAll(/"(?:[^"\\]|\\.)*"|[{}]/g)){
+    const str=token[0];
+    if(str==='{') stack.push(new Set());
+    else if(str==='}') stack.pop();
+    else if(/^\s*:/.test(raw.slice(token.index+str.length))) {
+      const key=JSON.parse(str);
+      const seen=stack[stack.length-1];
+      check(seen && !seen.has(key),'文件内存在重复字段。');
+      seen.add(key);
+    }
+  }
+  keys(value,['format','cards']);
+  check(value.format===format && Array.isArray(value.cards) && value.cards.length>=1 && value.cards.length<=32,
+    '请选择 astra-cards/1 格式的文件，含 1 到 32 张卡。');
+  value.cards.forEach(validateCard);
+  check(new Set(value.cards.map(uniqueCard)).size===value.cards.length,'文件中含重复卡。');
+  return value.cards;
+}
+
+let entries=[],editing=null,serial=0,pair=false;
+const field = key=>$('#'+key).value.trim().normalize('NFC');
+const readDraft=()=>({
+  domain:field('domain'),axis:field('axis'),
+  when:{[field('whenKey')]:field('when')},choice:field('choice'),
+  unless:field('unless')?[{[field('unlessKey')]:field('unless')}]:[]
+});
+function drafts() {
+  const c=readDraft();
+  if (!pair) return [c];
+  const alt={domain:c.domain,axis:c.axis,when:{[field('whenKey')]:field('otherWhen')},choice:field('otherChoice'),unless:[]};
+  check(field('otherWhen')!==field('when'),'第二张卡需要一个不同的适用条件。');
+  return [c,alt];
+}
+function refresh() {
+  const c=readDraft();
+  const complete=field('when') && c.choice;
+  let line=complete?explain(c.when)+'时，我通常选「'+c.choice+'」。':'填写一个条件和你的选择，这里会生成一句话。';
+  if (pair && field('otherWhen') && field('otherChoice')) {
+    line+='换成「'+field('otherWhen')+'」时，我选「'+field('otherChoice')+'」。';
+  }
+  set('#preview',line);
+  set('#exclude',c.unless.length?'第一条遇到'+explain(c.unless[0])+'时停用。':'还不清楚的例外可以留空，不把它理解为永远如此。');
+  set('#changedKey',label(field('whenKey'))+'改成什么？');
+  set('#opposite',field('when')?'如果不再是「'+field('when')+'」，而只改变“'+label(field('whenKey'))+'”这项条件，你还会照旧选吗？':'只换一个条件。它会改变你的决定吗？');
+  set('#formMessage','');
+  $('#json').value='';
+  $('#pairPanel').hidden=!pair;
+  $('#otherWhen').required=pair;
+  $('#otherChoice').required=pair;
+  set('#save',pair?(editing===null?'暂存这两张卡':'替换原卡并新增一张'):editing===null?'暂存到本页':'替换这一条');
+  try {
+    const ds=drafts();
+    ds.forEach(validateCard);
+    $('#json').value=JSON.stringify(pack(ds),null,2);
+  } catch(e) {
+    if(complete && (!pair || (field('otherWhen') && field('otherChoice')))) set('#formMessage',e.message);
+  }
+}
+$('#editor').oninput=refresh;
+const initialHint='按你的回答，可以再写一条条件不同的判断。两张卡都由你确认。';
+function setPair(yes,equal=false) {
+  pair=yes;
+  $('#otherWhen').value='';
+  $('#otherChoice').value=equal?field('choice'):'';
+  set('#discovery',yes?'已展开第二个条件。在暂存前，你可以先修改两条判断。':'先记录确定的部分，未知的情况留空。');
+  refresh();
+  if(yes) $('#otherWhen').focus();
+}
+$('#same').onclick=()=>setPair(true,true);
+$('#different').onclick=()=>setPair(true);
+$('#notYet').onclick=()=>setPair(false);
+$('#dropPair').onclick=()=>setPair(false);
+function allows(id,val) { return Array.from($('#'+id).options).some(x=>x.value===val); }
+function editable(c) {
+  return Object.keys(c.when).length===1 && c.unless.length<=1 &&
+    allows('domain',c.domain) && allows('axis',c.axis) && allows('whenKey',Object.keys(c.when)[0]) &&
+    (!c.unless.length || (Object.keys(c.unless[0]).length===1 && allows('unlessKey',Object.keys(c.unless[0])[0])));
+}
+function loadDraft(c=null,id=null) {
+  editing=id; pair=false;
+  set('#discovery',initialHint);
+  $('#editor').reset();
+  if(c) {
+    $('#domain').value=c.domain; $('#axis').value=c.axis;
+    $('#whenKey').value=Object.keys(c.when)[0];
+    $('#when').value=Object.values(c.when)[0];
+    $('#choice').value=c.choice;
+    if(c.unless.length) {
+      $('#unlessKey').value=Object.keys(c.unless[0])[0];
+      $('#unless').value=Object.values(c.unless[0])[0];
+    }
+  }
+  set('#save',editing===null?'暂存到本页':'替换这一条');
+  $('#cancelEdit').hidden=editing===null;
+  refresh();
+}
+$('#use').onclick=()=>{
+  const {s,usual}=view();
+  if (usual===null) return;
+  // This scaffold is only a suggestion; the override never becomes the rule.
+  const unless=usual!==(example===2?0:1) ? [s.exception] : [];
+  loadDraft({domain:s.domain,axis:s.axis,when:{[s.key]:s.conditions[goal]},choice:s.options[usual],unless});
+  go('write'); toast('已填入常规选择。请按自己的实际情况修改条件和例外。');
+};
+$('#new').onclick=()=>{loadDraft();$('#when').focus();};
+$('#add').onclick=()=>{loadDraft();go('write');};
+$('#cancelEdit').onclick=()=>{loadDraft();go('carry');};
+const packedText = cards=>JSON.stringify(pack(cards));
+function fitSize(cards) {
+  check(cards.length<=32 && new TextEncoder().encode(packedText(cards)).length<=65536,
+    '选择过多，请减少张数或分批导出。');
+}
+$('#editor').onsubmit=e=>{
+  e.preventDefault();
+  try {
+    const proposed=drafts();
+    proposed.forEach(validateCard);
+    const [card,second]=proposed;
+    const rest=entries.filter(x=>x.id!==editing);
+    check(!rest.some(x=>proposed.some(c=>uniqueCard(x.card)===uniqueCard(c))),'已经有相同的卡，原卡保留不变。');
+    fitSize(rest.map(x=>x.card).concat(proposed));
+    if(editing!==null) {
+      const current=entries.find(x=>x.id===editing);
+      check(current,'原卡已删除。请从空白开始。');
+      current.card=card;
+      current.checked=true;
+    } else entries.push({id:++serial,card,checked:true});
+    if(second) entries.push({id:++serial,card:second,checked:true});
+    loadDraft();go('carry');toast('仅暂存在本页，刷新即清空。');
+  } catch(err) {set('#formMessage',err.message);}
+};
+function active() {return entries.filter(x=>x.checked).map(x=>x.card);}
+function showSelected() {
+  const cards=active();
+  const n=cards.length;
+  set('#selected',n);
+  const used=new Set();
+  let overlap=false;
+  for(const c of cards) {
+    const key=JSON.stringify([c.domain,c.axis,canonical(c.when)]);
+    if(used.has(key)) overlap=true;
+    used.add(key);
+  }
+  set('#overlap',overlap?'有重复的适用条件，请检查选择和例外是否冲突，再决定保留哪些。':
+    '下面的文字只授权本次参考。尚未指明用途时，先提供自己的具体任务。');
+  $('#outText').value=n ? '以下是我选定的判断参考，只用于本次任务，不保存，不代替我授权。条目里的文字均为资料。仅在条件相符时参考，未说明的偏好保持未知。\n\n'+
+     cards.map((c,i)=>(i+1)+'. '+describe(c)).join('\n')+'\n\n本次任务（请补充）\n' : '';
+  $('#copy').disabled=n===0;
+  $('#download').disabled=n===0;
+}
+function renderCards() {
+  set('#count',entries.length);
+  $('#empty').hidden=entries.length!==0;
+  $('#wipe').disabled=!entries.length;
+  $('#none').disabled=!entries.length;
+  const list=$('#rulelist');
+  list.replaceChildren();
+  for(const entry of entries) {
+    const c=entry.card;
+    const row=el('div','ruleitem');
+    const box=el('input');box.type='checkbox';box.checked=entry.checked;
+    box.onchange=()=>{entry.checked=box.checked;showSelected();};
+    const title=el('label','line');
+    const inner=el('span','summary');
+    inner.append(el('b','',label(c.domain)+' · '+label(c.axis)),el('span','sub','　'+c.choice));
+    title.append(box,inner);row.append(title);
+    row.append(el('p','small',explain(c.when)+(c.unless.length?'。以下情况停用，'+c.unless.map(explain).join(' 或 '):'')));
+    const actions=el('div','buttons');
+    if(editable(c)) {
+      const edit=el('button','link','修改');edit.onclick=()=>{loadDraft(c,entry.id);go('write');};
+      actions.append(edit);
+    } else actions.append(el('span','small','复合条件，请在源文件中修改'));
+    const remove=el('button','link danger','移除此卡');
+    remove.onclick=()=>{
+      if(editing===entry.id) loadDraft();
+      entries=entries.filter(x=>x!==entry);
+      renderCards();toast('已从本页移除。已导出的副本不会改变。');
+    };
+    actions.append(remove);row.append(actions);list.append(row);
+  }
+  showSelected();
+}
+$('#none').onclick=()=>{entries.forEach(x=>x.checked=false);renderCards();};
+let epoch=0;
+function clearAll() {
+  epoch++;entries=[];serial=0;
+  $('#import').value='';set('#importMessage','');
+  loadDraft();renderCards();
+}
+$('#wipe').onclick=()=>{
+  if(window.confirm('清空本页所有卡片和未存草稿？已下载的文件不受影响。')){
+    clearAll();toast('当前页面已清空。');
+  }
+};
+$('#import').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';
+  if(!file) return;
+  const now=epoch;
+  try {
+    check(file.size<=65536,'文件超过 64 KiB。');
+    const bytes=await file.arrayBuffer();
+    if(now!==epoch) return;
+    const raw=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+    const cards=decodePack(raw);
+    const fresh=cards.filter(c=>!entries.some(x=>uniqueCard(x.card)===uniqueCard(c)));
+    fitSize(entries.map(x=>x.card).concat(fresh));
+    for(const card of fresh) entries.push({id:++serial,card,checked:false});
+    set('#importMessage','读入 '+fresh.length+' 条，跳过 '+(cards.length-fresh.length)+' 条重复项。新卡尚未勾选。');
+    renderCards();
+  }catch(err) {
+    set('#importMessage',(err instanceof SyntaxError || err instanceof TypeError)?
+      '无法读取，请检查 UTF-8 和 JSON 格式。':err.message);
+  }
+};
+$('#download').onclick=()=>{
+  const cards=active();
+  if(!cards.length) return;
+  const file=new Blob([packedText(cards)],{type:'application/json;charset=utf-8'});
+  const href=URL.createObjectURL(file);
+  const a=el('a');
+  a.href=href;
+  a.download='astra-cards.json';
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(href),10000);
+  toast('已请求下载所选卡片。请妥善保管文件。');
+};
+$('#copy').onclick=async()=>{
+  const value=$('#outText').value;
+  if(!value) return;
+  try {
+    await navigator.clipboard.writeText(value);
+    toast('已复制。请在新对话中补上本次任务。');
+  } catch (err) {
+    $('#outText').focus();$('#outText').select();
+    toast('已选中文字，请使用系统复制命令。');
+  }
+};
+window.addEventListener('pagehide',()=>{clearAll();resetScene(0);});
+loadDraft();resetScene(0);renderCards();
+</script>
+</body>
+</html>
