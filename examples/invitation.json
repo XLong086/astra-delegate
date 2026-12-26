@@ -1,0 +1,19 @@
+{
+  "format": "astra-cards/1",
+  "cards": [
+    {
+      "domain": "invitation",
+      "axis": "opening",
+      "when": {"purpose":"留念"},
+      "unless": [{"venue":"变更"}],
+      "choice": "作品在前"
+    },
+    {
+      "domain": "invitation",
+      "axis": "opening",
+      "when": {"purpose":"指路"},
+      "unless": [],
+      "choice": "地点在前"
+    }
+  ]
+}

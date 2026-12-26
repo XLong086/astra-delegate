@@ -1,0 +1,19 @@
+{
+  "format": "astra-cards/1",
+  "cards": [
+    {
+      "domain": "prototype",
+      "axis": "scope",
+      "when": {"goal":"验证需求"},
+      "unless": [],
+      "choice": "先做一页样板"
+    },
+    {
+      "domain": "prototype",
+      "axis": "scope",
+      "when": {"goal":"正式参展"},
+      "unless": [{"time":"不足"}],
+      "choice": "准备完整目录"
+    }
+  ]
+}

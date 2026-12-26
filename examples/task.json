@@ -1,0 +1,17 @@
+{
+  "bundle": {
+    "format": "astra-cards/1",
+    "cards": [
+      {"domain":"invitation","axis":"opening","when":{"purpose":"留念"},"unless":[],"choice":"作品在前"}
+    ]
+  },
+  "task": {
+    "project": "tide",
+    "domain": "invitation",
+    "axis": "opening",
+    "context": {"purpose":"留念"},
+    "instruction": "先说换馆",
+    "mandate": "draft",
+    "reserved": true
+  }
+}

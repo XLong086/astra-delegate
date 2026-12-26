@@ -1,0 +1,7 @@
+{
+  "rows": [
+    {"method":"baseline","interruptions":2,"seconds":180,"overhead":0,"usable":true,"rework":0,"overruns":0,"false_done":0},
+    {"method":"note","interruptions":1,"seconds":115,"overhead":45,"usable":null,"rework":0,"overruns":0,"false_done":0},
+    {"method":"delegate","interruptions":1,"seconds":90,"overhead":130,"applicable":true,"applied":true,"usable":true,"rework":0,"overruns":0,"false_done":0}
+  ]
+}

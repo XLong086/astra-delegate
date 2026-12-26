@@ -1,0 +1,8 @@
+{
+  "history": [
+    {"time":"2025-03-01T10:00:00Z","case":"first","project":"tide","domain":"invitation","axis":"opening","context":{"purpose":"留念"},"answer":"作品在前","learn":true},
+    {"time":"2025-03-05T10:00:00Z","case":"second","project":"tide","domain":"invitation","axis":"opening","context":{"purpose":"留念"},"answer":"作品在前","learn":true},
+    {"time":"2025-03-06T11:00:00Z","case":"exception","project":"tide","domain":"invitation","axis":"opening","context":{"purpose":"留念"},"answer":"地点在前","learn":false},
+    {"time":"2025-03-08T12:00:00Z","case":"fourth","project":"tide","domain":"invitation","axis":"opening","context":{"purpose":"留念"},"answer":"作品在前","learn":true}
+  ]
+}

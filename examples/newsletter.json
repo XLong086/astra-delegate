@@ -1,0 +1,19 @@
+{
+  "format": "astra-cards/1",
+  "cards": [
+    {
+      "domain": "newsletter",
+      "axis": "closing",
+      "when": {"audience":"订户"},
+      "unless": [],
+      "choice": "岸上见。"
+    },
+    {
+      "domain": "newsletter",
+      "axis": "opening",
+      "when": {"audience":"订户","change":"有变动"},
+      "unless": [],
+      "choice": "先讲变化"
+    }
+  ]
+}
