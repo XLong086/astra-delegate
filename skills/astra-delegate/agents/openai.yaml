@@ -1,0 +1,5 @@
+interface:
+  display_name: "Astra Delegate"
+  short_description: "把你的日常取舍教给助手，验证它何时该代选、何时该等你"
+  brand_color: "#155652"
+  default_prompt: "用 $astra-delegate 从我手头的一件事开始，先完成可用的草稿，帮我找出改变选择的条件，暂不存档。"
