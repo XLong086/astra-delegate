@@ -1,0 +1,8 @@
+{
+  "name": "astra-delegate",
+  "version": "0.1.0",
+  "author": {"name": "Astra Delegate contributors"},
+  "description": "Use conditional preferences to make reversible choices within a specific mandate. Includes a local card tool and opt-in evaluation.",
+  "license": "MIT",
+  "keywords": ["skills", "preferences", "delegation"]
+}
