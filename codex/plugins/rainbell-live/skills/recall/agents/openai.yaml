@@ -1,0 +1,6 @@
+interface:
+  display_name: "雨铃 · 接续项目"
+  short_description: "在明确项目的续做请求中参考已有约定，避免重复解释。"
+  default_prompt: "使用 $rainbell-live:recall 对照本项目已确认的约定，概括进度并建议下一步。"
+policy:
+  allow_implicit_invocation: true
