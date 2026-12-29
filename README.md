@@ -1,120 +1,68 @@
 # 雨铃 · Rainbell
 
-**记得你的习惯，也听得懂「只改这一次」。**
+让 Codex 在新对话里接着做上次的项目。你照常聊天，雨铃负责整理进度。
 
-[离线体验](preview.html) · [本机插件](plugins/rainbell/README.md) · [Windows 浮台](windows/README.md) · [Mac 浮台](macos/README.md) · [120 段测评](benchmarks/README.md) · [English](#english)
-
-> 「平时手机首页先播动画。这次素材没到，先用一张封面救急。」
-
-今天用封面，下次仍然用动画。雨铃把你确认过的长期选择、临时例外和这次想自己决定的事分开。你可以暂停学习，仍然查阅已确认的习惯。也可以完全自己做，不让代理人介入。
-
-## 试试 0.2.0-alpha.2
-
-**Windows 项目浮台**　[下载便携版 ZIP](https://github.com/XLong086/rainbell/releases/download/v0.2.0-alpha.2/Rainbell-Windows-0.2.0-alpha.2.zip)，解压后双击 `Rainbell.exe`。预览版未签名，使用虚构示例，退出重置。[查看截图、校验值和源码](windows/README.md)。本次新增 Windows 浮台，插件与离线体验沿用 alpha.1。
-
-<img src="windows/compact.png" width="300" alt="Windows 版收起后仅显示长期项目和一次任务的数量">
-
-**离线体验**　点 **Code → Download ZIP**，解压后先双击 **preview.html**。选一个虚构案例，开启学习，确认一条习惯。关掉学习，切到「合伙人」，看看建议和习惯是否一致。最后试试改口、遗忘和重新导入。网页在本地回放预先生成的结果，不保存输入，不调用模型。
-
-| 想试什么 | 从仓库根目录开始 |
+| 三个核心功能 | 你会看到什么 |
 | --- | --- |
-| 用真正的临时 SQLite 库走一遍审核流程 | 运行 `python3 -I -B plugins/rainbell/try_lab.py`，按提示输入数字。退出后自动清理 |
-| 在隔离环境中让 Codex 发现插件 | 阅读[插件装载步骤](plugins/rainbell/README.md)。默认不主动调用 |
-| 区分长期项目与一次任务 | 试用 [Windows 浮台](windows/README.md) 或编译 [Mac 浮台](macos/README.md)。完成一轮，项目保留。完成一次任务，它从活跃区退出 |
-| 复核同题结果 | 运行 `python3 -I -B benchmarks/score.py`，无需模型和账号 |
+| **自动学习历史对话** | 首次授权后，雨铃检查本机可用的 Codex 主对话，包括归档。它从筛选后的文字中提取项目、选择和例外，在本机建立数据库。 |
+| **跨对话持续学习** | 换个对话说“继续海岸图鉴”。当 Codex 调用接续技能，并且能唯一匹配到活跃项目时，雨铃会带回目标、上次进展和待核实事项。 |
+| **自动识别和推进长期项目** | 雨铃把多次推进的项目和一次性任务分开。定时更新发现新进展后，它最多挑一件值得做的事，在你授权的范围内核对资料或准备本地草稿。 |
 
-**实验边界**　请只用虚构材料。插件用规则从单份指定的离线快照中找候选，按项目确认、暂停或遗忘。只支持讲义、预告与网站首页三个示例主题。本地数据库为明文。插件不会扫描聊天历史、常驻后台、代发消息或自动安装模型。原生浮台独立运行，尚未与数据库同步。
+**[下载 macOS 安装包 · v0.3.0-alpha.3](https://github.com/XLong086/rainbell/releases/download/v0.3.0-alpha.3/Rainbell-Codex-macOS-0.3.0-alpha.3.zip)** · [安装与隐私说明](codex/README.md) · [查看源码](codex/plugins/rainbell-live) · [English](#english)
 
-### 为什么保留用户确认
+> 这是面向 macOS 版 Codex 的试用版。它使用你已登录的 Codex，会消耗模型额度，无需部署本地模型。Windows 目前提供[独立浮台演示](windows/README.md)。
 
-在同一批 120 段合成短对话中，按最终选择完全一致计分，规则答对 59 段，Qwen3-VL 4B 答对 109 段，Codex 本轮答对 120 段。题目和可选答案都有限制。该结果来自单独的提取实验，不能推断真实长期准确率。当前插件没有接入在线提取。参见[原题、判据与离线复算](benchmarks/README.md)。
+![雨铃本机看板。虚构的海岸图鉴项目汇集四段对话，标出尚待核对的两处坐标。](docs/rainbell-board.png)
 
-## 继续使用 Astra Delegate 0.1
+*上图来自虚构示例。看板保留长期项目，单次任务单独收纳。*
 
-雨铃延续原项目。已安装的技能沿用 `astra-delegate` 和 `astra-cards/1` 格式，无需改名或迁移。下面的安装器和 `start.html` 属于 0.1 版，和上面的新插件分开使用。
+## 第一次使用
 
-[English quick start](docs/english.md) · [离线练习室](start.html) · [从零开始](docs/start.md) · [隐私与删除](docs/privacy.md) · [验证记录](docs/validation.md)
+1. 准备好已用 ChatGPT 登录的 Codex 桌面端。需要本机插件、定时任务和 Python 3.9 或更高版本。
+2. 完整解压安装包，双击 **安装雨铃.command**。安装器会尝试打开带授权草稿的新对话。没有自动打开时，可从 Codex 的雨铃插件页进入“设置”。
+3. 阅读草稿，同意后按一次发送。Codex 会在 **雨铃 · 项目进展** 里完成首次整理，并建立每天北京时间 18 点运行的本机任务。请从首次简报确认研读范围、待处理量和任务状态。
 
-同一张展览邀请页，给熟客留念时，你想把作品放在第一屏。给第一次来的人，要先让他们找到地址。今天场馆临时变了，你让助手先讲新地点，封面仍想自己挑。
+之后照常工作即可。次日更新时，雨铃会检查新增和修改过的内容。没有变化会跳过额外提取，定时对话本身仍可能消耗额度。电脑休眠、离线或 Codex 未运行时，更新可能延后。
 
-Astra Delegate 会把这个决定拆开。**原有习惯**保留，**这次的稿子**突出换馆，**选图**留给你。下次做收藏版，不会因为今天改过一次，就永远把地址排在前面。
+## 试着这样说
 
-![离线练习室。选择留念和我来拍板，两张邀请页同时保留。](docs/studio.png)
+| 想做什么 | 在 Codex 里说 |
+| --- | --- |
+| 从另一段对话接续 | “继续海岸图鉴，上次校对到哪里了？” |
+| 区分临时要求和长期选择 | “这次印刷版用黑白，后续仍按彩色准备。” |
+| 参考同类经验 | “参考以往的排版方法，列出打印前值得检查的地方。” |
+| 自己来做 | “这次不用雨铃。” |
+| 查看、暂停或遗忘 | “打开雨铃项目看板。” “暂停雨铃学习和每日更新。” “忘记雨铃里的海岸图鉴。” |
 
-## 先拿一件小事试试
+## 哪些内容会被读取
 
-**不用账号就能做一张卡。** 在 GitHub 点击绿色 **Code → Download ZIP**，解压后双击 `start.html`。切换展览、编辑或产品案例，试试“我来拍板”。也可以直接进入“做判断卡”，把一个真实决定改写成不含身份的短句。
+- **本机检查。** 读取当前账号开启记忆的 Codex 桌面主对话。跳过工具执行记录、子代理和附件本体。含附件的请求可在本机分析文字，中断轮次不作为用户决定。
+- **模型处理。** 项目提取会将筛选后的用户文字、标题、日期、必要的上文和项目索引交给已登录的 Codex。补充分析只发送固定词表里的流程标签。看板分别列出本机检查、模型覆盖和实际留存的对话数。
+- **本机保存。** 摘要与索引明文保存在 `~/Library/Application Support/Rainbell`。看板的匿名显示只遮挡屏幕内容。请勿分享数据库、个人看板或真实聊天记录。自动过滤可能漏判，处理敏感资料前请评估是否适合启用。
+- **行动范围。** 工作方法只作参考。历史中的同意不会延续成新授权。定时任务不得对外发送、发布、付费或修改正式文件。关闭学习时请同时核对本机任务已暂停，卸载前也请先暂停。
 
-- 写下什么情况下你通常怎样选。换掉一个条件，看看要不要做第二张卡。
-- 勾选想带走的内容，复制进对话，或下载一份 JSON。文件内容由你自己检查与保管。
-- 页面不调用模型，也不自动保存。关掉或刷新前记得导出。GitHub 文件页只展示源码，需要下载到本地打开。
+项目归并和下一步建议可能出错。插件依赖 Codex 桌面端的本机数据格式和可用工具，升级后可能需要适配。详见[使用、升级与卸载](codex/README.md)。
 
-**已在用编程助手？** 安装后可以直接说出委托，不用先建人物档案。
+## 从源码安装或运行测试
 
-> 用 $astra-delegate 帮我做一版书展预告。我给订户写消息时习惯先说变化，最后一句用“岸上见。”这次活动改到西楼二层，周六十点，下雨照常。请顺手写一行给印厂的制作要求，30 张双面彩印。封面由我挑。只给草稿，先别记住。
+源码安装请在仓库根目录执行 `zsh codex/安装雨铃.command`。只想验证逻辑时，在仓库根目录运行下列命令。测试使用临时数据库和模拟模型，无需真实聊天记录。
 
-预期是两份能用的文字。订户收到的口吻和印厂需要的信息分别处理。预告保留约定的结尾，制作说明不加这句话。两份都不自动发出。
+~~~sh
+cd codex/plugins/rainbell-live/scripts
+python3 -B -m unittest discover
+~~~
 
-## 安装 Skill
+## 旧版与独立演示
 
-从解压后的根目录运行，选择自己的宿主。将下面的路径换成一个已存在的工作目录。建议先用空白项目体验，项目内的技能目录只放公共程序。
-
-```sh
-python3 -I -B install.py codex --project "/path/to/project"
-# 或
-python3 -I -B install.py claude --project "/path/to/project"
-```
-
-安装器使用 Python 3.9+ 标准库。只复制列明的技能文件，不下载依赖，不覆盖不同版本。加 `--dry-run` 可预检。也可手动复制整个 [技能目录](skills/astra-delegate)。
-
-| 宿主 | 项目内位置 | 开启新的会话 |
-|---|---|---|
-| Codex | `.agents/skills/astra-delegate/` | 输入 `$astra-delegate` 再写任务 |
-| Claude Code | `.claude/skills/astra-delegate/` | 输入 `/astra-delegate` 再写任务 |
-| 普通聊天工具 | 无需安装 | 用离线页面复制自己选中的参考文字，明确本次任务 |
-
-Codex 已做虚构工作实测。Claude Code 已验证安装和技能发现，尚未测试其模型回答。也可直接阅读 [英文安装与更新说明](docs/english.md)。
-
-## 从第一次交办到下一次复用
-
-| 你可以直接说 | 助手应该做什么 |
-|---|---|
-| “先帮我做完，告诉我值得记住的一条。” | 交可用草稿，提炼一条带条件的候选，不自动存档 |
-| “只看我选的这段材料，分清我的决定和别人的意见。” | 找本人实际决定、理由与反例，推测单独标明 |
-| “以后这个栏目都这样，其他项目别照搬。” | 在你指定的本地档案中按项目保存，无法写入时明确说明 |
-| “我通常会怎么选？这次有没有更好的办法？” | 分开给出惯常选择和当前建议，缺证据就说不知道 |
-| “封面我挑，剩下的交给你到能用为止。” | 推进独立部分，核对实际成果，保留最终选图 |
-| “这条暂停。把另外两条带去新项目。” | 停用指定记录，只导出选中判断。导入不继承权限 |
-
-## 本地工具
-
-```sh
-# 六个虚构情境，不建档
-python3 -I -B skills/astra-delegate/scripts/astra.py demo
-
-# 用历史时点之前的信息回放，再比较包含维护成本的实际用时
-python3 -I -B skills/astra-delegate/scripts/astra.py replay < examples/replay.json
-python3 -I -B skills/astra-delegate/scripts/astra.py compare < examples/compare.json
-
-# 运行离线测试
-python3 -I -B -m unittest discover -s tests
-```
-
-[判断卡与档案命令](skills/astra-delegate/references/commands.md) · [盲测方法](skills/astra-delegate/references/evaluation.md) · [案例判据](tests/field-guide.md)
-
-本地工具做条件匹配、版本检查、选取导出和统计。自然语言提炼与写稿由你选择的助手完成。个人档案可选，持久化工具目前要求支持文件锁和用户权限的本地 POSIX 文件系统。缺少工具时可继续用本轮短卡。
-
-## 使用边界
-
-- **偏好不产生授权。** 选得准也无权替你付款、发信或公开内容。Skill 不能代替宿主权限隔离。
-- **默认只在本次使用。** 只有明确要求保存时才建档。档案为明文，必须留在仓库、同步盘和共享目录之外。
-- **先决定要交给模型什么。** 把原文交给云端助手，原文就会被该服务处理。可以只使用自己先改写的摘要。
-- **目前为实验版本。** 虚构测试能帮助发现行为错误。长期是否节省时间，还需要比较实际任务和维护成本。
+- [0.2 离线交互页](preview.html)和[SQLite 判断实验](plugins/rainbell/README.md)使用虚构样本。下载源码后可在浏览器打开交互页。
+- [Windows 浮台](windows/README.md)和 [Mac 浮台](macos/README.md)均为独立原型，尚未连接新版的个人数据库。
+- [120 段合成对话评测](benchmarks/README.md)可离线复算。评测范围限于给定样本，真实使用效果仍待验证。
+- [Astra Delegate 0.1](docs/start.md) 保留原技能、判断卡及[命令说明](skills/astra-delegate/references/commands.md)。根目录的 `install.py` 只安装旧版技能。
 
 ## English
 
-**Rainbell** is the new name for Astra Delegate. Open **preview.html** locally for a guided demo in Chinese. The 0.2 alpha includes a project-scoped SQLite lab, an explicit Codex skill, standalone floating panels for [Windows](windows/README.md) and [macOS](macos/README.md) and a [replayable benchmark](benchmarks/README.md). For Windows, extract the [portable ZIP](https://github.com/XLong086/rainbell/releases/download/v0.2.0-alpha.2/Rainbell-Windows-0.2.0-alpha.2.zip) and launch `Rainbell.exe`. It is unsigned and uses fictional examples that reset on exit. Run `python3 -I -B plugins/rainbell/try_lab.py` on macOS with Python 3.9+ for the local trial. Use fictional inputs only. No model, login or background process is needed for the trial. Online extraction was evaluated separately. The older skill below still uses its original identifiers.
+**Rainbell** is an experimental plugin for Codex on macOS. It learns from eligible local conversations, carries project context across chats, and identifies a small next step for ongoing projects. The daily check can review materials or draft locally within the permission you grant.
 
-Astra Delegate is a portable Agent Skill for people who repeatedly make similar choices. Capture a decision with its conditions and exceptions, try it on a new task and keep final approvals with the person who owns them. The offline workshop runs in a browser. The optional local tools use Python's standard library. No account or API key is required for the workshop and the rule engine. Model use depends on your host.
+[Download for macOS](https://github.com/XLong086/rainbell/releases/download/v0.3.0-alpha.3/Rainbell-Codex-macOS-0.3.0-alpha.3.zip), extract the archive, and open `安装雨铃.command`. Review the consent draft before sending it. The interface and setup flow are in Chinese. The plugin uses your existing Codex login and model quota. Filtered text is processed by the model. Local summaries are stored in plaintext. The Windows and Mac floating panels remain separate demos.
 
-[Quick start](docs/english.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
+[Contributing](CONTRIBUTING.md) · [MIT license](LICENSE) · [Releases](https://github.com/XLong086/rainbell/releases)
