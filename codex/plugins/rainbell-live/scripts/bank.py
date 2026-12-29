@@ -1,21 +1,130 @@
 """Transactional local summaries. No raw input or login material in the vault."""
-import os,json,sqlite3,hashlib,secrets,tempfile,fcntl,re
+import errno,os,json,sqlite3,hashlib,secrets,tempfile,re
 from pathlib import Path
 from contextlib import contextmanager,closing,nullcontext
 from datetime import datetime
 import host,source
 from screening import safe_summary
 from source import digest,TZ
-ROOT=Path.home()/"Library"/"Application Support"/"Rainbell"
+if os.name=="nt":
+    import ctypes as ct
+    import msvcrt
+    ROOT=Path(os.environ.get("LOCALAPPDATA") or Path.home()/"AppData"/"Local")/"Rainbell"
+else:
+    import fcntl
+    ROOT=Path.home()/"Library"/"Application Support"/"Rainbell"
 def now():return datetime.now(TZ).isoformat(timespec="seconds")
 def dump(x):return json.dumps(x,ensure_ascii=False,separators=(',',':'))
 def get(db,k,default=None):
     v=db.execute("select val from meta where key=?",(k,)).fetchone()
     return json.loads(v[0]) if v else default
 def setv(db,k,v):db.execute("insert or replace into meta values(?,?)",(k,dump(v)))
+if os.name=="nt":
+    # Private storage uses the same principals as a private Windows profile.
+    # Refuse broad or redirected directories instead of changing existing ACLs.
+    _adv=ct.WinDLL("advapi32",use_last_error=True)
+    _kernel=ct.WinDLL("kernel32",use_last_error=True)
+    _ptr=ct.c_void_p
+    _ref=ct.byref
+
+    class _SecurityAttributes(ct.Structure):
+        _fields_=[("length",ct.c_ulong),("descriptor",_ptr),("inherit",ct.c_int)]
+
+    class _AllowAce(ct.Structure):
+        _fields_=[("kind",ct.c_ubyte),("flags",ct.c_ubyte),("size",ct.c_ushort),
+                  ("mask",ct.c_ulong),("sid",ct.c_ulong)]
+
+    def _checked(result):
+        if not result:raise RuntimeError("private_path_required")
+
+    def _sid(sid):
+        result=ct.c_wchar_p()
+        _checked(_adv.ConvertSidToStringSidW(sid,_ref(result)))
+        try:return result.value
+        finally:_kernel.LocalFree(result)
+
+    def _current_user():
+        length=ct.c_ulong()
+        token=_ptr(-4)  # GetCurrentProcessToken pseudo handle, Windows 8+
+        _adv.GetTokenInformation(token,1,None,0,_ref(length))
+        _checked(length.value)
+        raw=ct.create_string_buffer(length.value)
+        _checked(_adv.GetTokenInformation(token,1,raw,length,_ref(length)))
+        return _sid(_ptr.from_buffer(raw))
+
+    def _create_directory(p):
+        # A protected, inheritable DACL is in effect from creation, including
+        # for new SQLite journals, reports and temporary files.
+        sddl=f"D:P(A;OICI;FA;;;{_current_user()})(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)"
+        sd=_ptr()
+        _checked(_adv.ConvertStringSecurityDescriptorToSecurityDescriptorW(sddl,1,_ref(sd),None))
+        try:
+            attrs=_SecurityAttributes(ct.sizeof(_SecurityAttributes),sd,False)
+            if not _kernel.CreateDirectoryW(str(p),_ref(attrs)):
+                error=ct.get_last_error()
+                if error!=183:raise ct.WinError(error)
+        finally:_kernel.LocalFree(sd)
+
+    def _validate_acl(p,folder):
+        user=_current_user()
+        permitted={user,"S-1-5-18","S-1-5-32-544"}  # SYSTEM and Administrators
+        sd,owner,dacl=_ptr(),_ptr(),_ptr()
+        # SE_FILE_OBJECT with OWNER_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION
+        _checked(_adv.GetNamedSecurityInfoW(str(p),1,5,_ref(owner),None,_ref(dacl),None,_ref(sd))==0)
+        try:
+            _checked(dacl and owner and _sid(owner) in permitted)
+            if folder:
+                ctrl,rev=ct.c_ushort(),ct.c_ulong()
+                _checked(_adv.GetSecurityDescriptorControl(sd,_ref(ctrl),_ref(rev)))
+                _checked(ctrl.value & 0x1000)  # SE_DACL_PROTECTED
+            info=(ct.c_ulong*3)()  # ACL_SIZE_INFORMATION
+            _checked(_adv.GetAclInformation(dacl,info,ct.sizeof(info),2))
+            full=False
+            for i in range(info[0]):
+                addr=_ptr()
+                _checked(_adv.GetAce(dacl,i,_ref(addr)))
+                ace=_AllowAce.from_address(addr.value)
+                _checked(ace.kind==0 and ace.size>=ct.sizeof(_AllowAce))
+                who=_sid(_ptr(addr.value+_AllowAce.sid.offset))
+                _checked(who in permitted)
+                if who==user and ace.mask & 0x1f01ff == 0x1f01ff:
+                    full |= ace.flags & 0x0f == (3 if folder else 0)
+            _checked(full)
+        finally:_kernel.LocalFree(sd)
+
 def private(p):
-    if p.is_symlink() or p.stat().st_uid!=os.getuid() or p.stat().st_mode & 0o077:
+    source.reject_links(p)
+    info=p.stat()
+    if not p.is_dir() and (not p.is_file() or info.st_nlink!=1):
         raise RuntimeError("private_path_required")
+    if os.name=="nt":
+        _validate_acl(p,p.is_dir())
+    elif info.st_uid!=os.getuid() or info.st_mode & 0o077:
+        raise RuntimeError("private_path_required")
+
+def private_directory(p):
+    source.reject_links(p)
+    if os.name=="nt":
+        if not p.exists():_create_directory(p)
+    else:p.mkdir(parents=True,mode=0o700,exist_ok=True)
+    private(p)
+    if not p.is_dir():raise RuntimeError("private_path_required")
+
+@contextmanager
+def writer_lock(path):
+    source.reject_links(path)
+    if path.exists():private(path)
+    with open(path,"a+b") as f:
+        try:
+            if os.name=="nt":
+                f.seek(0)
+                msvcrt.locking(f.fileno(),msvcrt.LK_NBLCK,1)
+            else:fcntl.flock(f,fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            if exc.errno in (errno.EACCES,errno.EAGAIN,errno.EDEADLK):raise RuntimeError("busy") from None
+            raise
+        yield  # Closing releases the lock, including on an exceptional exit.
+
 def setup(db):
     db.executescript("""
     CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,val TEXT NOT NULL);
@@ -32,17 +141,19 @@ def setup(db):
     db.commit()
 @contextmanager
 def vault(root=ROOT,create=False,lock=False,readonly=False):
-    os.umask(0o077)
-    if create:root.mkdir(parents=True,mode=0o700,exist_ok=True)
-    private(root)
+    if os.name!="nt":os.umask(0o077)
+    if create:private_directory(root)
+    else:private(root)
     p=root/"knowledge.sqlite3"
-    if p.is_symlink():raise RuntimeError("unexpected_link")
+    source.reject_links(p)
     if p.exists():private(p)
     elif not create:raise RuntimeError('not_initialized')
-    with (open(root/'operation.lock','a') if lock else nullcontext()) as f:
-        if lock:
-            try:fcntl.flock(f,fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except BlockingIOError:raise RuntimeError("busy")
+    if os.name=="nt":
+        for suffix in ("-wal","-shm","-journal"):
+            sidecar=p.with_name(p.name+suffix)
+            source.reject_links(sidecar)
+            if sidecar.exists():private(sidecar)
+    with (writer_lock(root/'operation.lock') if lock else nullcontext()):
         with closing(sqlite3.connect(p.as_uri()+"?mode=ro" if readonly else str(p),uri=readonly,timeout=4)) as c:
             c.execute("PRAGMA query_only=ON" if readonly else "PRAGMA secure_delete=ON")
             c.execute("PRAGMA temp_store=MEMORY")
@@ -50,6 +161,10 @@ def vault(root=ROOT,create=False,lock=False,readonly=False):
             if not get(c,'consent'):raise RuntimeError("no_consent")
             yield c
 def atomic(p,s):
+    if os.name=="nt":
+        source.reject_links(p)
+        private(p.parent)
+        if p.exists():private(p)
     fd,tmp=tempfile.mkstemp(dir=p.parent)
     try:
         with os.fdopen(fd,'w',encoding='utf-8') as f:f.write(s)

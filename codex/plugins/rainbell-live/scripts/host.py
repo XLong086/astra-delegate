@@ -4,6 +4,7 @@ The OAuth session belongs to Codex. Only the sanitized batch is passed to the cl
 model via stdin. No local model, fallback provider, or raw transcript log.
 """
 import datetime
+from functools import lru_cache
 import json
 import os
 from pathlib import Path
@@ -14,14 +15,38 @@ import shutil
 import unicodedata
 
 
-CLI = Path("/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex")
-if not CLI.is_file():
-    CLI=next((p for p in (Path("/Applications/Codex.app/Contents/Resources/codex"),
-         Path(shutil.which("codex") or "/nonexistent")) if p.is_file()),CLI)
+@lru_cache(maxsize=1)
+def desktop_cli():
+    if os.name == 'nt':
+        # Resolve the current user's Store package, never a binary from the working directory.
+        ps = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
+        query = ("[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);"
+                 "Get-AppxPackage -Name OpenAI.Codex | "
+                 "Where-Object PackageFamilyName -eq 'OpenAI.Codex_2p2nqsd0c76g0' | "
+                 "Select-Object -ExpandProperty InstallLocation")
+        result = subprocess.run([str(ps), "-NoProfile", "-NonInteractive", "-Command", query],
+                                stdin=subprocess.DEVNULL, capture_output=True, timeout=25,
+                                cwd=ps.parent, creationflags=subprocess.CREATE_NO_WINDOW)
+        folders = result.stdout.decode("utf-8-sig").strip().splitlines()
+        if not result.returncode and len(folders) == 1 and Path(folders[0]).is_absolute():
+            exe = Path(folders[0]) / "app/resources/codex.exe"
+            if exe.is_file():return exe
+        raise HostError("host_missing_cli")
+    for p in (Path("/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex"),
+              Path("/Applications/Codex.app/Contents/Resources/codex"),
+              Path(shutil.which("codex") or "/nonexistent")):
+        if p.is_file():return p
+    raise HostError("host_missing_cli")
+
 
 def selected_model():
     # Read only a top-level model selector. Never import provider or auth settings.
-    path=Path.home()/".codex"/"config.toml"
+    if os.name == "nt":
+        import source
+        path=source.HOME/"config.toml"
+        source.reject_links(path)
+    else:
+        path=Path.home()/".codex"/"config.toml"
     if path.is_file() and not path.is_symlink():
         with path.open(encoding="utf-8") as stream:
             for s in stream:
@@ -41,7 +66,7 @@ PROMPT = """你只做雨铃的结构化信息提取。输入是已经筛选的�
 逐行独立处理，每个 key 至少一项，可按不同项目拆分。不可跨 key 借用证据。证据只能是该行用户实际消息的 n，不用题目、索引或相邻项目做证据。若无有效信号返回 kind=skip、state=unknown、evidence=[]、choices=[]，其余字符串与列表可空。
 project 只填已知项目 id 或空串。须有相同专名、特有成果或明确连续目标才关联。共同领域、相似描述、措辞习惯和标题本身均不足以合并。已有项目沿用原名。name 用简短的项目名或具体任务名，aliases 只选用户实际提到的项目特有短语，禁止人名、工具名和通用词。
 kind=project 要有持续推进、明确多阶段目标、跨日迭代或明确延续已有项目的证据。单次需求归 once，不确定归 unclear，纯闲聊、纯咨询、第三方引述、测试指令和无意义输入归 skip。state 仅明确要求暂停或终止该项目才 paused，明确整个项目完结才 done，推进中 active，否则 unknown。暂停某个子任务不等于暂停整个项目。goal 为项目意图，不把设想当已交付。next 仅为一个具体、低风险、可撤销的离线建议，不代替用户做决定，不主动联系、变更、付费或公开。暂停、结束、证据不足时留空。
-choices 仅提取用户自己明确做出的项目内选择。n 必须同时出现在该项目 evidence 中。topic 保持同一事项的名称稳定，value 用中性陈述。persistent 需要明确要求以后、长期或默认沿用。单次选择用 once。明确保留本人决定权用 reserved。明确撤销既有规则用 withdraw，不自行推断相反规则。同事项最后的长期决定优先，临时例外不能覆盖长期决定。问句、引述、设想、操作要求、模型的主张和关于正在设计的产品应有的行为都不能当作用户偏好。宁可 choices=[] 也不要捏造。每项只保留最重要的证据和选择。
+choices 仅提取用户自己明确做出的项目内选择。n 必须同时出现在该项目 evidence 中。topic 保持同一事项的名称稳定，value 用中性陈述。persistent 需要明确要求以后、长期或默认沿用。persistent 的 value 仅填本人选定的简短非敏感对象，沿用原词序，省去主语、默认标志和引导动词，不缩写，不补写修饰语。如“以后默认采用竖版明信片”仅填“竖版明信片”。避免引用原句。单次选择用 once。明确保留本人决定权用 reserved。明确撤销既有规则用 withdraw，不自行推断相反规则。同事项最后的长期决定优先，临时例外不能覆盖长期决定。问句、引述、设想、操作要求、模型的主张和关于正在设计的产品应有的行为都不能当作用户偏好。宁可 choices=[] 也不要捏造。每项只保留最重要的证据和选择。
 """
 
 
@@ -200,13 +225,20 @@ def _events(data):
 def _environment():
     names = "HOME LANG TMPDIR HTTPS_PROXY HTTP_PROXY NO_PROXY ALL_PROXY https_proxy http_proxy no_proxy all_proxy"
     env = {k: os.environ[k] for k in names.split() if k in os.environ}
-    env.update(PATH="/usr/bin:/bin:/usr/sbin:/sbin", RUST_LOG="off")
+    if os.name == "nt":
+        for k in ("SYSTEMROOT","WINDIR","USERPROFILE","APPDATA","LOCALAPPDATA","TEMP","TMP",
+                  "HOMEDRIVE","HOMEPATH","PROGRAMDATA","PROGRAMFILES","CODEX_HOME","USERNAME"):
+            if k in os.environ:env[k]=os.environ[k]
+        env.pop("HOME",None)
+        env.update(PATH=str(Path(os.environ["SYSTEMROOT"])/"System32"),RUST_LOG="off")
+    else:
+        env.update(PATH="/usr/bin:/bin:/usr/sbin:/sbin", RUST_LOG="off")
     return env
 
 
 def _run(payload, schema, model, prompt=PROMPT):
-    _require(CLI.is_file(), "host_missing_cli")
-    args = [str(CLI), "--no-daemon", "--ask-for-approval", "never", "exec",
+    cli = desktop_cli()
+    args = [str(cli), "--no-daemon", "--ask-for-approval", "never", "exec",
             "--ignore-user-config", "--no-read-memories", "--no-subagents", "--ephemeral",
             "--skip-git-repo-check", "--sandbox", "read-only", "--web-search", "disabled",
             "--effort", "low", "--color", "never", "-c", "project_doc_max_bytes=0",
@@ -217,7 +249,7 @@ def _run(payload, schema, model, prompt=PROMPT):
         args.extend(["--disable", feature])
     with tempfile.TemporaryDirectory(prefix="rainbell-") as folder:
         env = _environment()
-        status = subprocess.run([str(CLI), "login", "status"], stdin=subprocess.DEVNULL,
+        status = subprocess.run([str(cli), "login", "status"], stdin=subprocess.DEVNULL,
                                 capture_output=True, env=env, cwd=folder, timeout=12)
         _require(status.returncode == 0 and b"Logged in using ChatGPT" in status.stdout+status.stderr,
                  "host_login_required")

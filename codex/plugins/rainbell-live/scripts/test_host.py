@@ -98,7 +98,7 @@ class Protocol(unittest.TestCase):
             self.assertEqual(len(list(Path(kw["cwd"]).iterdir())),1)
             self.assertEqual(json.loads(Path(argv[-2]).read_text())["type"],"object")
             return subprocess.CompletedProcess(argv,0,events(stream(answer)))
-        with patch.object(Path,"is_file",return_value=True),patch.object(host.subprocess,"run",side_effect=command):
+        with patch.object(host,"desktop_cli",return_value=Path("codex")),patch.object(host.subprocess,"run",side_effect=command):
             items,usage=host.infer([row()],KNOWN)
         self.assertEqual(items,[result()])
         self.assertEqual(usage,dict(input_tokens=100,output_tokens=20))
@@ -106,8 +106,19 @@ class Protocol(unittest.TestCase):
             self.assertIn(arg,commands[-1])
         self.assertEqual([commands[-1][i+1] for i,x in enumerate(commands[-1]) if x=="--disable"],host.OFF)
 
+    @unittest.skipUnless(sys.platform == "win32", "Windows environment")
+    def test_windows_profile(self):
+        import os
+        with patch.dict(os.environ, {"CODEX_HOME": "D:/separate", "CODEX_THREAD_ID": "private",
+                                     "OPENAI_API_KEY": "dummy", "HOME": "foreign"}):
+            env=host._environment()
+            self.assertEqual(env["CODEX_HOME"],"D:/separate")
+            self.assertIn("USERPROFILE",env)
+            for k in ["HOME","OPENAI_API_KEY","CODEX_THREAD_ID"]:
+                self.assertNotIn(k,env)
+
     def test_no_credentials_fallback(self):
-        with patch.object(Path,"is_file",return_value=True),patch.object(host.subprocess,"run",
+        with patch.object(host,"desktop_cli",return_value=Path("codex")),patch.object(host.subprocess,"run",
                  return_value=subprocess.CompletedProcess([],0,b"other provider",b"")) as runner:
             with self.assertRaisesRegex(host.HostError,"host_login_required"):
                 host.infer([row()],KNOWN)

@@ -1,5 +1,5 @@
 """Read models for the private board and narrow, one-project recall."""
-import hashlib,json,re,sys
+import hashlib,json,os,re,sys
 from datetime import datetime,timedelta
 from collections import defaultdict
 import bank as b
@@ -142,10 +142,47 @@ def forget(db,p):
             b.setv(db,k,{x:y for x,y in b.get(db,k,{}).items() if x not in p['_ids']})
         b.setv(db,'continuity',[x for x in b.get(db,'continuity',[]) if x not in p['_ids']])
 
+def panel(data):
+    """A small local snapshot for Windows. No aliases, IDs or evidence."""
+    if data.get('enabled') is not True:return {'enabled':False}
+    cards=[]
+    for p in data['projects'][:100]:  # collect returns newest first
+        card={k:p[k] for k in ('name','state','updated','threads')}
+        card['next']=p['next'] if p['state']=='active' else ''
+        cards.append(card)
+    recent=sorted(data['oneoffs'],key=lambda p:p['date'],reverse=True)[:100]
+    return dict(enabled=True,updated=data['updated'],projects=cards,
+                oneoffs=[dict(name=p['name'],date=p['date']) for p in recent])
+
+def _remove_view(path):
+    b.source.reject_links(path)
+    if path.exists():
+        b.private(path)
+        path.unlink()
+
 def write(data):
     path=b.ROOT/'项目看板.html'
-    b.atomic(path,board.render(data))
+    if os.name=='nt':
+        view=b.ROOT/'panel.json'
+        if data.get('enabled') is not True:data={'enabled':False}
+        try:
+            b.atomic(view,b.dump(panel(data)))
+            b.atomic(path,board.render(data))
+        except Exception:
+            # A stale snapshot could surface an item the user just removed.
+            try:_remove_view(view)
+            finally:_remove_view(path)
+            raise
+    else:b.atomic(path,board.render(data))
     return str(path)
+
+def publish(db):
+    # Pause may interrupt learning even while the long-running writer lock
+    # is held. Serialize only the final re-read and snapshot replacement.
+    if os.name!='nt' or db.in_transaction:return write(collect(db))
+    with db:
+        db.execute('BEGIN IMMEDIATE')
+        return write(collect(db) if b.get(db,'enabled') else {'enabled':False})
 
 def run(db,cmd,query):
     data=collect(db)
@@ -155,10 +192,12 @@ def run(db,cmd,query):
         return
     if cmd in ('advance','forget'):
         p=next((p for p in data['projects'] if p['id']==query),None)
-        if cmd=='forget':forget(db,p)
+        if cmd=='forget':
+            if os.name=='nt' and p:write({'enabled':False})
+            forget(db,p)
         else:progress(db,p,sys.stdin.read(512))
         data=collect(db)
-    location=write(data)
+    location=publish(db) if os.name=='nt' else write(data)
     cards=data["projects"]
     print(b.dump(dict(ok=True,projects=len(cards),active=sum(p['state']=='active' for p in cards),
               cross_thread=sum(p['threads']>=2 for p in cards),once=len(data["oneoffs"]),

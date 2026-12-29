@@ -1,20 +1,46 @@
 """Codex Desktop projection adapter. Read-only, user-authored evidence only."""
-import hashlib,hmac,json,re,sqlite3
+import hashlib,hmac,json,os,re,sqlite3,stat
 from contextlib import closing
 from pathlib import Path
-from datetime import datetime
-from zoneinfo import ZoneInfo
+from datetime import datetime,timedelta,timezone
+from zoneinfo import ZoneInfo,ZoneInfoNotFoundError
 from screening import clean,allowed_title
-TZ=ZoneInfo("Asia/Shanghai")
-HOME=Path.home()/".codex"
+try:
+    TZ=ZoneInfo("Asia/Shanghai")
+except ZoneInfoNotFoundError:
+    # Standard Windows installs often have no IANA database. All Codex
+    # histories postdate China's last daylight saving transition.
+    TZ=timezone(timedelta(hours=8))
+# A configured Windows profile is exclusive. Never search a second profile
+# if the selected location is missing, unsafe or has a different schema.
+HOME=(Path(os.environ["CODEX_HOME"]) if os.name=="nt" and "CODEX_HOME" in os.environ
+      else Path.home()/".codex")
 BLOCK=re.compile(r"两个名字|添加名字|加名字|人名|个人名字|个人履历|资料库|周测|试题|加练|复习|备考|周考|题目|考试|考卷|考题|函数|三角形|作业|学业|书签|票据|寒假|暑假|暑期|上课|成绩|英语文章|公司|周报|待办|打印的PDF|采访|家庭|我爸|我妈|临床|一对一|一对二|旅行|机票|酒店|地理位置|照片|回复措辞|回复内容|个人形象|学习建议|日常成长|待办事项|行程|生活|租赁|退租|上课|医院|报名|考勤|聊天内容|食物热量|热量|金融|汇款|询价|出差|保险|信用|老婆|亲友|地址|IP段|收件|网络架构|配对码|设备架构|回顾最近|全量复盘|搜集信息|设备网络|验证码|服务器|家里|家机|播放记录|调查客户|群聊|微信群|跟家|我朋友|稿费|客单|私人|未成年|[0-9]{5}|机位|连接方式|configure device|手机验证|telegram|梯子|vps|token|账号|国外手机号|内部|人民币|续费|银行卡|家教|问卷|一对一|收入|贴现|出价|证书|简历|手机号码|升学|教育|分数|成绩|小学|初中|初[一二三]|高中|学期|数学|课堂|课外|补课|校区|培训|班主任|月考|高考|中考|考勤|练习题|试卷|同事|学科|同学|学员|工资|护士|求医|保险|档案|历史消息|个人资料|审核名单|人事|简历|登录|权限调整|账户|银行卡|理财|体验官|家教|敏感|私事|个人业务|员工|同事|家人|安全审计|信息监控|家长|教室|夜间研读|学费|家庭|我妈|我爸|女朋友|男朋友|朋友圈|社交关系|个人生活|相亲|心理|隐疾|送礼|抑郁|医疗|住院|病历|检查报告|身份证|聊天整理|聊天分析|聊天备份|手机号码|通讯|人名|工作总结|日记|复盘个人|历史对话盘点|代办整理|私人|支付|批改|名单",re.I)
 CONTROL=re.compile(r"^(?:请)?(?:暂停|恢复|关闭|忘记|停用|停止|启用|禁用)雨铃(?:学习|记录|本机|记忆|跟进|运行|同步|试验)?[。！!\s]*$|雨铃(?:本机巡检|自动检查|增量同步|本轮巡检|自动推进|记忆中心|专用对话|学习中心|后台更新)|<environment_context>|<send_user|# Files mentioned|# AGENTS|^#\s|^<|(?:^|\n)\s*(?:系统|用户|助手|开发者)\s*[:：]|不要记住|不要记录|不要学习|别记这|不纳入记忆|仅限本次对话|仅本地处理|不要传给|不要外发|不上传|(?:作者|同事|对方|朋友)(?:说|发来)|定时任务执行|^定时执行|自动化测试",re.I)
 
 def digest(salt,s):
     return hmac.new(salt,s.encode(),hashlib.sha256).hexdigest()
 
+def reject_links(path):
+    """Do not enter a junction or redirected parent on Windows."""
+    if os.name!='nt':
+        if path.is_symlink():raise RuntimeError("unexpected_link")
+        return
+    if not path.is_absolute() or not re.fullmatch(r"[a-zA-Z]:",path.drive) or ".." in path.parts:
+        raise RuntimeError("private_path_required")
+    import ctypes
+    if ctypes.windll.kernel32.GetDriveTypeW(path.anchor)!=3:  # DRIVE_FIXED
+        raise RuntimeError("private_path_required")
+    for p in (*reversed(path.parents),path):
+        try:info=p.lstat()
+        except FileNotFoundError:continue
+        if info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            raise RuntimeError("unexpected_link")
+
 def ro(home,db):
     path=home/(db+".sqlite")
+    if os.name=='nt':
+        for suffix in ("","-wal","-shm","-journal"):reject_links(path.with_name(path.name+suffix))
     if path.is_symlink() or not path.is_file():raise RuntimeError("missing_source")
     c=sqlite3.connect(path.as_uri()+"?mode=ro",uri=True,timeout=4)
     c.execute("PRAGMA query_only=ON")

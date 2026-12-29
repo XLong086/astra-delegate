@@ -21,8 +21,9 @@ def summary(key, evidence):
 
 class SyncTests(unittest.TestCase):
     def setUp(self):
-        old = os.umask(0o077)
-        self.addCleanup(os.umask, old)
+        if os.name!='nt':
+            old = os.umask(0o077)
+            self.addCleanup(os.umask, old)
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.home = Path(tmp.name)
@@ -269,8 +270,45 @@ class SyncTests(unittest.TestCase):
         self.addCleanup(c.close)
         with self.assertRaises(sqlite3.OperationalError):
             c.execute("DELETE FROM threads")
-        self.assertEqual(self.root.stat().st_mode & 0o077, 0)
-        self.assertEqual((self.root / 'knowledge.sqlite3').stat().st_mode & 0o077, 0)
+        for p in (self.root,self.root/'knowledge.sqlite3',self.root/'operation.lock'):
+            bank.private(p)
+            if os.name!='nt':self.assertEqual(p.stat().st_mode & 0o077, 0)
+
+    def test_vault_unicode_and_recovery(self):
+        vault=self.home/'云杉 # 100%'
+        with self.assertRaisesRegex(RuntimeError,'aborted'):
+            with bank.vault(vault,create=True,lock=True) as db:
+                with db:bank.setv(db,'sample','墨蓝')
+                raise RuntimeError('aborted')
+        with bank.vault(vault,lock=True,readonly=True) as db:
+            self.assertEqual(bank.get(db,'sample'),'墨蓝')
+        with bank.writer_lock(vault/'operation.lock'):
+            with self.assertRaisesRegex(RuntimeError,'busy'):
+                with bank.writer_lock(vault/'operation.lock'):self.fail('lock collision')
+
+    @unittest.skipUnless(os.name=='nt','Windows access controls')
+    def test_windows_reject_redirected_or_unprotected_vault(self):
+        import stat
+        from types import SimpleNamespace
+        for p in (Path('not-absolute'), Path('..'),self.home/'..'/'other'):
+            with self.assertRaises(RuntimeError):source.reject_links(p)
+        with patch.object(Path,'lstat',return_value=SimpleNamespace(
+                st_file_attributes=stat.FILE_ATTRIBUTE_REPARSE_POINT)):
+            with self.assertRaisesRegex(RuntimeError,'unexpected_link'):
+                source.reject_links(self.root/'file')
+        ordinary=self.home/'ordinary'
+        ordinary.mkdir()
+        with self.assertRaisesRegex(RuntimeError,'private_path_required'):
+            with bank.vault(ordinary,create=True):self.fail('unprotected directory')
+        self.assertFalse((ordinary/'knowledge.sqlite3').exists())
+
+    def test_stated_layout_must_match(self):
+        text="目录已完成。今后默认采用横版图卡。"
+        self.assertTrue(bank.grounded(text,"横版图卡"))
+        self.assertFalse(bank.grounded(text,"横版"))
+        self.assertFalse(bank.grounded(text,"竖版图卡"))
+        self.assertFalse(bank.grounded("这次用横版图卡。","横版图卡"))
+        self.assertFalse(bank.grounded("以后默认不用横版图卡。","横版图卡"))
 
     def test_context_is_not_new_evidence_or_a_default(self):
         data = [dict(text=t, fp='a' * 64, time=i, day='2026-01-01')

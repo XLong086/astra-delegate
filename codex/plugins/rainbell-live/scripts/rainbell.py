@@ -34,6 +34,7 @@ def verify_task(db):
     # Validate the desktop app's saved target, independently of a tool receipt.
     if not b.get(db,'task'):return None
     path=source.HOME/"sqlite"/"codex.db"
+    if os.name=='nt':source.reject_links(path)
     if path.is_symlink() or not path.is_file():return 'unavailable'
     try:
         with b.closing(sqlite3.connect(path.as_uri()+"?mode=ro",uri=True,timeout=3)) as c:
@@ -44,6 +45,9 @@ def verify_task(db):
     except sqlite3.Error:return "unavailable"
 
 def main():
+    if os.name=="nt":
+        for stream in (sys.stdin,sys.stdout,sys.stderr):
+            if hasattr(stream,"reconfigure"):stream.reconfigure(encoding="utf-8")
     ap=argparse.ArgumentParser(description=__doc__)
     cmds=ap.add_subparsers(dest='command',required=True)
     cmds.add_parser("init").add_argument("--consent",action="store_true",required=True)
@@ -69,7 +73,7 @@ def main():
             if cmd in ('pause','resume'):
                 with db:b.setv(db,"enabled",cmd=="resume")
                 import projects
-                projects.write(projects.collect(db))
+                projects.publish(db)
             show(status(db));return
         if cmd in ('board','recall','next','advance','sync','forget','methods') and b.get(db,"account"):verify_account(db)
         if cmd in ('next','advance','sync') and verify_task(db) not in (None,"ACTIVE"):raise RuntimeError("task_inactive_or_wrong_target")

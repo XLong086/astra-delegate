@@ -1,4 +1,4 @@
-import unittest,sqlite3,json
+import unittest,sqlite3,json,os
 from datetime import datetime,timedelta
 import bank as b,projects,signals
 
@@ -117,5 +117,63 @@ class Projects(unittest.TestCase):
         self.assertNotIn("其他项目",b.dump(result))
         self.assertNotIn("_sources",result)
         self.assertTrue(result['advisory_only'])
+
+    def test_panel_fields_retention_and_minimization(self):
+        self.add("a","1",aliases=["wind-guide"])
+        self.add("b","1")
+        self.add("c","2","云杉图册",state="paused")
+        self.add("d","3","只做一次",kind="once")
+        data=self.data()
+        data["projects"][0]["next"]="不应展示"
+        view=projects.panel(data)
+        self.assertEqual(set(view),{'enabled','updated','projects','oneoffs'})
+        self.assertEqual(set(view["projects"][0]),{'name','state','updated','next','threads'})
+        self.assertEqual(view["projects"][0]["next"],'')
+        self.assertEqual(view["projects"][1]["threads"],2)
+        self.assertEqual(view["projects"][1]["next"],"核对样稿")
+        self.assertEqual(set(view["oneoffs"][0]),{'name','date'})
+        self.assertNotIn("wind-guide",b.dump(view))
+        self.assertNotIn("验证卡片",b.dump(view))
+        data["projects"]*=75
+        data["oneoffs"]*=150
+        view=projects.panel(data)
+        self.assertEqual([len(view[k]) for k in ('projects','oneoffs')],[100,100])
+        data["enabled"]=False
+        self.assertEqual(projects.panel(data),{'enabled':False})
+
+    @unittest.skipUnless(os.name=='nt','Windows project panel')
+    def test_windows_panel_refresh(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from pathlib import Path
+        import tempfile
+        from unittest.mock import patch
+        self.add('a','1')
+        self.c.commit()
+        with tempfile.TemporaryDirectory() as d, patch.object(b,'ROOT',Path(d)/'测试'),redirect_stdout(StringIO()):
+            b.private_directory(b.ROOT)
+            panel=b.ROOT/'panel.json'
+            page=b.ROOT/'项目看板.html'
+            view=lambda:json.loads(panel.read_text(encoding='utf-8'))
+            projects.publish(self.c)
+            self.assertEqual(view()['projects'][0]['next'],'核对样稿')
+            for path in (panel,page):b.private(path)
+            with patch('sys.stdin',StringIO('已核对首轮样稿。')):
+                projects.run(self.c,'advance','1')
+            self.assertEqual(view()['projects'][0]['next'],'')
+            with self.c:b.setv(self.c,'enabled',False)
+            projects.publish(self.c)
+            self.assertEqual(view(),{'enabled':False})
+            self.assertNotIn('北风图鉴',page.read_text(encoding='utf-8'))
+            with self.c:b.setv(self.c,'enabled',True)
+            projects.publish(self.c)
+            self.assertEqual(view()['projects'][0]['name'],'北风图鉴')
+            with patch.object(b,'atomic',side_effect=OSError):
+                with self.assertRaises(OSError):projects.publish(self.c)
+            self.assertFalse(panel.exists() or page.exists())
+            projects.publish(self.c)
+            projects.run(self.c,'forget','1')
+            self.assertEqual(view()['projects'],[])
+            self.assertNotIn('北风图鉴',page.read_text(encoding='utf-8'))
 
 if __name__=='__main__':unittest.main()
