@@ -66,6 +66,7 @@ def content(folder):
 
 
 PREVIOUS_VERSIONS = {
+    "0.3.0-alpha.3": "fc5cb81e08405100b1f79d9d5e9bd9c6060b89758c6f840d371dcb1c1006d761",
     "0.3.0-alpha.1": "ed5852d3860ea2c28ec076dd32ce435ddb6a3592d97040f1739cf4b4c61e1627",
     "0.3.0-alpha.2": "b4f33a03ee4a16d3d645793d605d1117ac33161a1d99c75f05a686d501a33a5d",
 }
