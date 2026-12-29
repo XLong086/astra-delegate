@@ -12,14 +12,15 @@ using Screen = System.Windows.Forms.Screen;
 [assembly: AssemblyTitle("雨铃 · Rainbell")]
 [assembly: AssemblyProduct("Rainbell")]
 [assembly: AssemblyDescription("Rainbell floating project panel for Windows")]
-[assembly: AssemblyVersion("0.2.0.2")]
-[assembly: AssemblyInformationalVersion("0.2.0-alpha.2")]
+[assembly: AssemblyVersion("0.3.0.4")]
+[assembly: AssemblyInformationalVersion("0.3.0-alpha.4")]
 
 namespace Rainbell
 {
     internal sealed class Island : Window
     {
-        internal readonly Board State = new Board();
+        internal readonly Board State;
+        private readonly System.Windows.Threading.DispatcherTimer refreshTimer;
         internal readonly Border Surface = new Border();
         private static readonly Brush Ink = Tint("#F3F6F8"), Soft = Tint("#AAB4C0"),
             Mint = Tint("#91E7CB"), Night = Tint("#101417"), Card = Tint("#1C2227"),
@@ -119,18 +120,34 @@ namespace Rainbell
                 Background = Tint("#075B52"), Child = new Viewbox { Child = glyph }, Margin = new Thickness(0, 0, 9, 0) };
         }
 
+        private void Fold()
+        {
+            State.Expanded = !State.Expanded;
+            if (!State.Demo && !State.Expanded) State.PrivateMode = true;
+        }
+
         private FrameworkElement Header()
         {
             var fold = KeyButton("Fold", State.Expanded ? "收起" : "展开", 52,
-                delegate { State.Expanded = !State.Expanded; });
+                Fold);
             var quit = KeyButton("Quit", "×", 30, Close, Brushes.Transparent, Soft);
             quit.FontSize = 21;
             quit.ToolTip = "退出雨铃";
             if (!State.Expanded)
-                return Line(36, Inline(Mark(), Label("项目 " + State.Projects.Count + "   ·   任务 " + State.Tasks.Count, 14, Ink, true)), fold, quit);
+            {
+                string compact = State.Notice == "" ? "项目 " + State.Projects.Count + "   ·   任务 " + State.Tasks.Count
+                    : State.Notice == "雨铃学习已暂停" ? "雨铃已暂停" : "等待本机看板";
+                return Line(36, Inline(Mark(), Label(compact, 14, Ink, true)), fold, quit);
+            }
             var privacy = KeyButton("Privacy", State.PrivateMode ? "显示详情" : "匿名显示",
                 82, delegate { State.PrivateMode = !State.PrivateMode; }, Pine, Mint);
-            return Line(36, Inline(Mark(), Label("雨铃", 18, Ink, true), Label("   Rainbell", 13, Soft)), privacy, fold, quit);
+            if (!State.Demo && State.Projects.Count + State.Tasks.Count == 0)
+            {
+                privacy.IsEnabled = false;
+                privacy.Opacity = .42;
+            }
+            return Line(36, Inline(Mark(), Label("雨铃", 18, Ink, true),
+                Label(State.Demo ? "   Rainbell" : "   本机看板", 13, Soft)), privacy, fold, quit);
         }
 
         private Button Tab(bool projects)
@@ -139,6 +156,35 @@ namespace Rainbell
             string title = projects ? "长期项目    " + State.Projects.Count : "一次任务    " + State.Tasks.Count;
             return KeyButton(projects ? "Projects" : "Tasks", title, 216,
                 delegate { State.ShowProjects = projects; }, selected ? Mint : Card, selected ? Night : Soft, 36);
+        }
+
+        private FrameworkElement LiveRow(Entry entry, int index)
+        {
+            var body = new StackPanel();
+            var title = Label(State.Title(index), 16, Ink, true);
+            if (!State.PrivateMode) title.ToolTip = title.Text;
+            string status = entry.State == "active" ? "进行中" : entry.State == "paused" ? "已暂停"
+                : entry.State == "done" ? "已结束" : entry.State == "once" ? "一次任务" : "待核实";
+            var badge = Label(status, 12, entry.State == "active" ? Mint : entry.State == "paused" ? Amber : Soft, true);
+            body.Children.Add(Line(28, title, badge));
+            if (State.PrivateMode)
+                body.Children.Add(Line(23, Label("详情已隐藏", 13, Soft)));
+            else
+            {
+                string updated = entry.Date == "" ? "日期待核实" : entry.Date;
+                if (State.ShowProjects) updated += "    ·    " + entry.Threads + " 段对话";
+                body.Children.Add(Line(22, Label(updated, 12, Soft)));
+                if (entry.State == "active")
+                {
+                    var next = Label(entry.Next == "" ? "暂无待推进步骤" : "下一步   " + entry.Next, 13, Ink);
+                    next.ToolTip = next.Text;
+                    body.Children.Add(Line(24, next));
+                }
+            }
+            return new Border {
+                Background = Card, CornerRadius = new CornerRadius(15), Child = body,
+                Margin = new Thickness(0, 9, 3, 0), Padding = new Thickness(15, 10, 15, 11)
+            };
         }
 
         private FrameworkElement Row(Entry entry, int index)
@@ -181,18 +227,44 @@ namespace Rainbell
                 tabs.Margin = new Thickness(0, 15, 0, 4);
                 pane.Children.Add(tabs);
                 var entries = State.ShowProjects ? State.Projects : State.Tasks;
-                for (int i = 0; i < entries.Count; i++) pane.Children.Add(Row(entries[i], i));
+                if (State.Demo)
+                {
+                    for (int i = 0; i < entries.Count; i++) pane.Children.Add(Row(entries[i], i));
+                }
+                else if (entries.Count > 0)
+                {
+                    var rows = new StackPanel();
+                    for (int i = 0; i < entries.Count; i++) rows.Children.Add(LiveRow(entries[i], i));
+                    pane.Children.Add(new ScrollViewer {
+                        Content = rows, MaxHeight = 346, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+                        VerticalScrollBarVisibility = ScrollBarVisibility.Auto
+                    });
+                }
                 if (entries.Count == 0)
                 {
-                    var empty = Label("一次任务已清空", 15, Mint, true);
+                    string message = State.Notice != "" ? State.Notice : State.Demo ? "一次任务已清空"
+                        : State.ShowProjects ? "暂无长期项目" : "暂无一次任务";
+                    var empty = Label(message, 15, Mint, true);
                     empty.HorizontalAlignment = HorizontalAlignment.Center;
                     pane.Children.Add(Line(84, empty));
                 }
-                string summary = State.ShowProjects
-                    ? State.ActiveCount + " 项进行中    " + (State.Projects.Count - State.ActiveCount) + " 项暂停"
-                    : "已完成 " + State.Finished + " 项    待办 " + State.Tasks.Count + " 项";
+                string summary, source;
+                if (State.Demo)
+                {
+                    summary = State.ShowProjects
+                        ? State.ActiveCount + " 项进行中    " + (State.Projects.Count - State.ActiveCount) + " 项暂停"
+                        : "已完成 " + State.Finished + " 项    待办 " + State.Tasks.Count + " 项";
+                    source = "演示数据 · 退出重置";
+                }
+                else
+                {
+                    summary = State.Notice != "" ? "请在 Codex 中查看雨铃状态" :
+                        State.ShowProjects ? State.ActiveCount + " 项进行中" : "最近的一次性需求";
+                    if (entries.Count == 100) summary += "    ·    最近 100 项";
+                    source = State.PrivateMode || State.Updated == "" ? "只读 · 自动刷新" : "更新于 " + State.Updated;
+                }
                 var note = Line(22, Label(State.Feedback.Length == 0 ? summary : State.Feedback, 12, Soft),
-                    Label("演示数据 · 退出重置", 12, Soft));
+                    Label(source, 12, Soft));
                 note.Margin = new Thickness(3, 9, 3, 0);
                 pane.Children.Add(note);
             }
@@ -241,8 +313,22 @@ namespace Rainbell
             Top = Math.Max(area.Top, Math.Min(area.Bottom - Height, top));
         }
 
-        internal Island()
+        internal void Refresh(Projection data)
         {
+            if (State.Refresh(data)) Draw();
+        }
+
+        internal Island(bool demo, bool poll = true)
+        {
+            State = new Board(demo);
+            if (!demo && poll)
+            {
+                State.Refresh(Projection.Read());
+                refreshTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+                refreshTimer.Tick += delegate { Refresh(Projection.Read()); };
+                Closed += delegate { refreshTimer.Stop(); };
+                refreshTimer.Start();
+            }
             Title = "雨铃 · Rainbell";
             FontFamily = new FontFamily("Microsoft YaHei UI, Microsoft YaHei, Segoe UI");
             WindowStyle = WindowStyle.None;
@@ -263,7 +349,7 @@ namespace Rainbell
             PreviewKeyDown += delegate(object sender, KeyEventArgs e) {
                 if (e.Key == Key.Escape && State.Expanded)
                 {
-                    State.Expanded = false;
+                    Fold();
                     Draw("Fold");
                     e.Handled = true;
                 }
@@ -274,14 +360,21 @@ namespace Rainbell
         [STAThread]
         public static int Main(string[] args)
         {
+            if (args.Length == 1 && args[0] == "--check-panel")
+            {
+                var data = Projection.Read();
+                return data.Enabled && data.Projects.Count > 0 && data.Tasks.Count > 0 ? 0 : 3;
+            }
             var app = new Application();
-            if (args.Length == 0) return app.Run(new Island());
+            if (args.Length == 0) return app.Run(new Island(false));
+            if (args.Length == 1 && args[0] == "--demo") return app.Run(new Island(true));
             if (args[0] != "--self-test" || args.Length > 2) return 2;
             app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
             try
             {
                 Board.SelfTest();
-                var window = new Island();
+                Checks.Live(args.Length == 2 ? args[1] : null);
+                var window = new Island(true);
                 window.Show();
                 window.UpdateLayout();
                 Checks.Run(window, args.Length == 2 ? args[1] : null);

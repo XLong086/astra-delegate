@@ -9,9 +9,9 @@ if not exist "build\" mkdir "build" || goto failed
 build\MakeIcon.exe build\Rainbell.ico || goto failed
 "%FX%\csc.exe" /nologo /codepage:65001 /optimize+ /debug- /target:winexe /platform:anycpu ^
  /r:"%FX%\WPF\PresentationCore.dll" /r:"%FX%\WPF\PresentationFramework.dll" ^
- /r:"%FX%\WPF\WindowsBase.dll" /r:"%FX%\System.Xaml.dll" /r:System.Windows.Forms.dll /r:System.Drawing.dll ^
+ /r:"%FX%\WPF\WindowsBase.dll" /r:"%FX%\System.Xaml.dll" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll ^
  /win32icon:build\Rainbell.ico /win32manifest:app.manifest /out:build\Rainbell.exe ^
- Board.cs Island.cs Checks.cs || goto failed
+ Board.cs Panel.cs Island.cs Checks.cs || goto failed
 start "" /wait "build\Rainbell.exe" --self-test
 if errorlevel 1 goto failed
 echo PASS build\Rainbell.exe

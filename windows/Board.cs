@@ -11,6 +11,8 @@ namespace Rainbell
         internal readonly string Name;
         internal int Round;
         internal bool Paused;
+        internal string State = "active", Date = "";
+        internal int Threads;
 
         internal Entry(int number, string name, params string[] steps)
         {
@@ -30,19 +32,14 @@ namespace Rainbell
         }
     }
 
-    // Each window starts with its own fictional examples. All changes stay in memory.
     internal sealed class Board
     {
-        internal readonly List<Entry> Projects = new List<Entry>
-        {
-            new Entry(1, "海岸图鉴", "核对潮间带条目", "复查地图标记", "挑选下期主题"),
-            new Entry(2, "街角放映室", "整理下周片单", "校对海报日期", "核对下场安排")
-        };
-        internal readonly List<Entry> Tasks = new List<Entry>
-        {
-            new Entry(1, "校对邀请函", "检查时间和地点", "整理新一轮校对项"),
-            new Entry(2, "挑选封面图", "对比两张构图", "准备下一组候选图")
-        };
+        internal readonly List<Entry> Projects = new List<Entry>();
+        internal readonly List<Entry> Tasks = new List<Entry>();
+        internal readonly bool Demo;
+        internal string Notice { get; private set; }
+        internal string Updated { get; private set; }
+        private string stamp;
 
         internal bool ShowProjects { get; set; }
         internal bool PrivateMode { get; set; }
@@ -50,12 +47,36 @@ namespace Rainbell
         internal int Finished { get; private set; }
         internal string Feedback { get; set; }
 
-        internal Board()
+        internal Board(bool demo)
         {
+            Demo = demo;
+            Notice = demo ? "" : "正在读取本机看板";
+            Updated = "";
+            if (demo)
+            {
+                Projects.Add(new Entry(1, "海岸图鉴", "核对潮间带条目", "复查地图标记", "挑选下期主题"));
+                Projects.Add(new Entry(2, "街角放映室", "整理下周片单", "校对海报日期", "核对下场安排"));
+                Tasks.Add(new Entry(1, "校对邀请函", "检查时间和地点", "整理新一轮校对项"));
+                Tasks.Add(new Entry(2, "挑选封面图", "对比两张构图", "准备下一组候选图"));
+            }
             ShowProjects = true;
             PrivateMode = true;
             Expanded = true;
             Feedback = "";
+        }
+
+        internal bool Refresh(Projection data)
+        {
+            if (Demo || data.Stamp == stamp) return false;
+            stamp = data.Stamp;
+            Notice = data.Notice;
+            Updated = data.Updated;
+            PrivateMode = true;
+            Projects.Clear();
+            Tasks.Clear();
+            Projects.AddRange(data.Projects);
+            Tasks.AddRange(data.Tasks);
+            return true;
         }
 
         internal int ActiveCount
@@ -64,7 +85,7 @@ namespace Rainbell
             {
                 int count = 0;
                 foreach (Entry project in Projects)
-                    if (!project.Paused) count++;
+                    if (project.State == "active" && !project.Paused) count++;
                 return count;
             }
         }
@@ -83,6 +104,7 @@ namespace Rainbell
 
         internal void Complete(int index)
         {
+            if (!Demo) return;
             if (ShowProjects)
             {
                 if (index < 0 || index >= Projects.Count || Projects[index].Paused) return;
@@ -100,6 +122,7 @@ namespace Rainbell
 
         internal void TogglePause(int index)
         {
+            if (!Demo) return;
             if (index < 0 || index >= Projects.Count) return;
             Entry project = Projects[index];
             project.Paused = !project.Paused;
@@ -108,6 +131,7 @@ namespace Rainbell
 
         internal void Promote(int index)
         {
+            if (!Demo) return;
             if (index < 0 || index >= Tasks.Count) return;
             Entry entry = Tasks[index];
             Tasks.RemoveAt(index);
@@ -124,7 +148,7 @@ namespace Rainbell
 
         internal static void SelfTest()
         {
-            Board b = new Board();
+            Board b = new Board(true);
             Check(b.Expanded && b.ShowProjects && b.PrivateMode && b.ActiveCount == 2, "初始状态");
             Check(b.Title(0) == "项目 01" && b.Detail(0) == "下一步已隐藏", "默认匿名");
             b.PrivateMode = false;

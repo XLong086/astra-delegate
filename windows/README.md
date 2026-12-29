@@ -1,53 +1,39 @@
-# 雨铃 · Windows 项目浮台
+# 雨铃 · Windows 版
 
-[下载 Windows 便携版 ZIP](https://github.com/XLong086/rainbell/releases/download/v0.2.0-alpha.2/Rainbell-Windows-0.2.0-alpha.2.zip) · [发行说明与校验值](https://github.com/XLong086/rainbell/releases/tag/v0.2.0-alpha.2) · [macOS 版](../macos/README.md) · [项目首页](../README.md)
+**[下载 Windows 安装包](https://github.com/XLong086/rainbell/releases/download/v0.3.0-alpha.4/Rainbell-Codex-Windows-0.3.0-alpha.4.zip)** · [发行说明与校验值](https://github.com/XLong086/rainbell/releases/tag/v0.3.0-alpha.4) · [插件与隐私](../codex/README.md) · [项目首页](../README.md)
 
-解压 ZIP，双击 **Rainbell.exe**。浮台出现在屏幕顶部，默认以编号显示两项长期项目和两件一次任务。拖动顶部空白处可以移动它。点击「收起」或在浮台内按 Esc，就只显示数量。
+雨铃在 Codex 中学习历史对话、接续跨对话的项目进度，定期为长期项目选出可以做的一件事。桌面浮台让你随时查看长期项目和一次性任务。
 
-<img src="compact.png" width="300" alt="收起后只显示项目和任务数量，可展开或关闭">
+## 安装与使用
 
-## 试试两种完成方式
+1. 使用 Windows 11、Microsoft Store 版 Codex 和 Python 3.9 或更新版本。需用 ChatGPT 登录，桌面端须支持本机插件与定时任务。请用本机终端的 `python -V` 或 `py -3 -V` 核对 Python 版本。
+2. 完整解压发行包，双击 **Install.cmd**。在新对话中阅读授权草稿，同意后按一次发送。没有自动打开时，从 Codex 的雨铃插件页点“设置”。安装不会自动授权或读取历史。
+3. 在「雨铃 · 项目进展」确认首次整理和每天北京时间 18 点的本机更新已建立。更新依赖本机 Codex 和网络。项目提取会将筛选后的文字交给当前已登录的 Codex，消耗模型额度。
+4. 双击 **Rainbell.exe** 打开可选浮台。默认匿名，点「显示详情」可查看项目名、日期、关联对话数和下一步。点击「一次任务」切换列表，按 Esc 收起。数据变动或收起后会重新隐藏详情。
 
-点「显示详情」，然后给「海岸图鉴」点一次「完成一轮」。上次进展会变成「核对潮间带条目」，下一步变成「复查地图标记」，项目总数不变。点「暂停」会保留进度，恢复后可以继续。
+<img src="live.png" width="440" alt="雨铃浮台的长期项目列表，显示进行中和已暂停的项目">
 
-<img src="projects.png" width="478" alt="长期项目完成一轮后保留上次进展和新的下一步">
+*图为程序用虚构测试数据渲染的详情页。*
 
-切到「一次任务」。完成「校对邀请函」，它就从列表退出。把「挑选封面图」转为长期，浮台会回到项目列表，保留原来的下一步。
-
-<img src="tasks.png" width="478" alt="一次任务可以直接完成，也可以转为长期项目">
-
-「匿名显示」隐藏名称和步骤。「收起」保留当前显示设置，展开后会恢复原样。点 × 或按 Alt+F4 退出。下次启动重回初始状态。
-
-**本版只演示交互。** 四个例子都是虚构的，步骤按固定顺序循环，状态仅保留在内存中。浮台不读取聊天、不联网、不调用模型、不连接插件数据库，也不安装服务或设置开机启动。退出后可直接删除解压目录。
+浮台每 5 秒刷新本机摘要，两类各显示最近 100 项。它不会调用模型或直接读取对话，也不会把操作写回数据库。暂停、遗忘和接续请在 Codex 里提出。关闭浮台不会停掉每日任务，卸载前请先在 Codex 暂停学习和计划。摘要、看板和索引明文保存在 `%LOCALAPPDATA%\Rainbell`。不要将这些文件分享给他人。
 
 ## 运行环境与校验
 
-目标环境为 Windows 10 / 11，需有 [.NET Framework 4.8 或更高版本](https://learn.microsoft.com/dotnet/framework/install/versions-and-dependencies)及中文显示字体。已在 Windows 11 x64、.NET Framework 4.8.1 上编译并自动验证窗口与控件。Windows 10、触屏和多显示器拖动尚未实测。
-
-便携程序**未做数字签名**，Windows 可能提示发布者未知。请从上方发行页下载，在下载目录用 PowerShell 核对 ZIP 的 SHA-256。若校验值不一致，请勿运行。若设备策略阻止运行，请遵循设备策略。
+已在 Windows 11 x64 和 .NET Framework 4.8.1 上测试。程序未签名。请核对下载来源与发行页 SHA-256，遵循设备安全策略。无需自行部署模型或提供 API 密钥。
 
 ~~~powershell
-Get-FileHash .\Rainbell-Windows-0.2.0-alpha.2.zip -Algorithm SHA256
+Get-FileHash .\Rainbell-Codex-Windows-0.3.0-alpha.4.zip -Algorithm SHA256
 ~~~
 
-~~~text
-97eea12b8a7feda34e6313424b062f4f23f195dc5e7a3bfff760c54552a5136d
-~~~
+仅想预览界面，可从终端运行 `.\Rainbell.exe --demo`。该模式只用虚构项目演示暂停、完成及任务转入，退出后重置。正常启动不会在没有个人数据时展示示例。
 
 ## 从源码构建
 
-下载对应标签的源码并解压。在 `windows` 目录打开命令提示符，运行以下命令。脚本调用 .NET Framework 附带的 C# 编译器和 WPF 组件，无需 NuGet 或额外模型。
+从源码安装请在仓库根目录运行 `codex\Install.cmd`。编译浮台请在 `windows` 目录的命令提示符运行下列命令。脚本使用本机 .NET Framework 4.8 的 C# 编译器及 WPF，自动运行控件和状态测试。
 
 ~~~bat
 build.cmd
 build\Rainbell.exe
 ~~~
 
-[构建脚本](build.cmd)会在 `build` 目录生成[图标](MakeIcon.cs)与程序并运行自检。看到 `PASS` 后再启动。单独复查可以在命令提示符运行以下命令，返回码 0 表示通过。
-
-~~~bat
-start "" /wait build\Rainbell.exe --self-test
-echo %ERRORLEVEL%
-~~~
-
-[状态逻辑](Board.cs)与[窗口控件](Island.cs)分别测试。[控件测试](Checks.cs)实际创建窗口，触发按钮并检查标签、项目数量、暂停与恢复、任务转入、列表清空和重开重置。如需重建上面的图片，指定一个已存在的空目录作为 `--self-test` 的第二个参数。程序仅渲染浮台自身，写入 `projects.png`、`tasks.png`、`compact.png`，会覆盖同名文件。
+[自检](Checks.cs)使用虚构数据。可运行 `start "" /wait build\Rainbell.exe --self-test`，返回 0 表示通过。可追加一个空目录路径保存程序自行渲染的窗口图片。请避免覆盖同名文件。

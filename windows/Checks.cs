@@ -73,6 +73,68 @@ namespace Rainbell
             using (FileStream stream = File.Create(Path.Combine(directory, file))) encoder.Save(stream);
         }
 
+        private static Projection Parse(string text)
+        {
+            return Projection.Parse(Encoding.UTF8.GetBytes(text));
+        }
+
+        // Synthetic only. Neither live files nor Codex are touched by --self-test.
+        internal static void Live(string pngDirectory)
+        {
+            const string data = @"{""enabled"":true,""updated"":""2026-10-01 10:30"",
+                ""projects"":[{""name"":""海湾地图"",""state"":""active"",""updated"":""2026-10-01"",
+                  ""next"":""核对港口图例"",""threads"":3},
+                 {""name"":""风沙图录"",""state"":""paused"",""updated"":""2026-09-20"",""next"":"""",""threads"":2}],
+                ""oneoffs"":[{""name"":""校对短笺"",""date"":""2026-10-01""}]}";
+            var live = Parse(data);
+            Require(live.Enabled && live.Projects.Count == 2 && live.Tasks.Count == 1, "live JSON");
+            Require(!Parse(data.Replace("active", "done")).Enabled, "closed project with pending step");
+            Require(!Parse(data.Replace("海湾地图", "海湾\n地图")).Enabled, "control character");
+            Require(!Parse(data.Replace("2026-10-01", "2026-13-01")).Enabled, "invalid date");
+            Island w = new Island(false, false);
+            try
+            {
+                w.Refresh(live);
+                w.Show();
+                w.UpdateLayout();
+                Board b = w.State;
+                string labels = Labels(w);
+                Require(!b.Demo && b.PrivateMode && b.ActiveCount == 1 && labels.Contains("项目 01")
+                    && labels.Contains("已暂停") && !labels.Contains("海湾地图") && !labels.Contains("核对港口图例")
+                    && !labels.Contains("2026-10-01") && ActionButton(w, "Done0") == null
+                    && ActionButton(w, "Pause0") == null, "live anonymous and read-only");
+                Click(w, "Privacy");
+                w.Refresh(Parse(data));
+                Require(!b.PrivateMode && Labels(w).Contains("海湾地图")
+                    && Labels(w).Contains("核对港口图例") && Labels(w).Contains("3 段对话"), "unchanged projection");
+                Render(w, pngDirectory, "live.png");
+                Click(w, "Tasks");
+                Require(Labels(w).Contains("校对短笺") && ActionButton(w, "Promote0") == null,
+                    "live task details");
+                b.Promote(0);
+                b.Complete(0);
+                b.TogglePause(0);
+                Require(b.Tasks.Count == 1 && b.ActiveCount == 1, "no live mutation");
+                Click(w, "Fold");
+                Click(w, "Fold");
+                Require(b.PrivateMode && !Labels(w).Contains("校对短笺"), "fold masks live content");
+                Click(w, "Privacy");
+                w.Refresh(Parse(@"{""enabled"":false}"));
+                w.UpdateLayout();
+                Require(b.PrivateMode && b.Tasks.Count == 0 && b.Projects.Count == 0
+                    && !Labels(w).Contains("校对短笺") && Labels(w).Contains("雨铃学习已暂停"), "clear on pause");
+                w.Refresh(Parse(@"{""enabled"":true,""updated"":"""",""projects"":[],""oneoffs"":[]}"));
+                w.UpdateLayout();
+                Require(Labels(w).Contains("暂无一次任务"), "empty live tasks");
+                w.Refresh(live);
+                w.Refresh(Parse("invalid"));
+                w.UpdateLayout();
+                Require(b.Projects.Count == 0 && b.Tasks.Count == 0 && Labels(w).Contains("无法读取本机看板"),
+                    "no fallback or stale data");
+            }
+            finally { w.Close(); }
+        }
+
         internal static void Run(Island w, string pngDirectory)
         {
             w.UpdateLayout();
@@ -125,7 +187,7 @@ namespace Rainbell
             Click(w, "Projects");
             Require(b.ShowProjects && first.Round == 1, "return to projects");
 
-            Island fresh = new Island();
+            Island fresh = new Island(true);
             try
             {
                 fresh.Show();
