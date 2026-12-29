@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "rainbell-live",
+  "version": "0.3.0-alpha.3",
+  "description": "雨铃 · 从获准的 Codex 对话中提炼项目约定，跨对话接续工作，提示值得推进的下一步。",
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/setup/SKILL.md",
+      "interface": {
+        "displayName": "雨铃 · Rainbell",
+        "shortDescription": "在自己的 Codex 里接续长期项目。",
+        "longDescription": "经你同意后，雨铃整理本机 Codex 历史，用当前 ChatGPT 登录分析可用片段和固定词表的流程标签。在专用对话里查看项目进度，在日常工作中按需参考已有约定。试用版适用于 macOS。",
+        "category": "Productivity",
+        "capabilities": ["Read", "Write"],
+        "brandColor": "#075B52",
+        "defaultPrompt": [
+          "设置雨铃，先说明数据范围和运行方式。",
+          "用雨铃看看这个项目上次停在了哪里。"
+        ]
+      }
+    }
+  }
+}
