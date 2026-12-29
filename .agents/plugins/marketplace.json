@@ -1,0 +1,10 @@
+{
+  "name": "rainbell-local",
+  "interface": {"displayName": "Rainbell · 雨铃"},
+  "plugins": [{
+     "name": "rainbell",
+     "source": {"source":"local","path":"./plugins/rainbell"},
+     "policy":{"installation":"AVAILABLE","authentication":"ON_INSTALL"},
+     "category":"Productivity"
+  }]
+}
