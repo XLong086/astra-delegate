@@ -1,0 +1,48 @@
+{
+  "thread": {
+    "id": "01900000-0001-7000-8000-000000000001",
+    "sessionId": "01900000-0001-7000-8000-000000000001",
+    "historyMode": "legacy",
+    "source": "cli",
+    "ephemeral": false,
+    "status": { "type": "idle" },
+    "preview": "",
+    "cliVersion": "0.180.0-alpha.5.1",
+    "modelProvider": "openai",
+    "cwd": "/fictional/newsletter",
+    "projectId": null,
+    "createdAt": 1700000000,
+    "updatedAt": 1700000010,
+    "turns": [
+      {
+        "id": "01900000-0002-7000-8000-000000000002",
+        "status": "completed",
+        "itemsView": "full",
+        "items": [
+          {
+            "type": "userMessage",
+            "id": "example-input-1",
+            "content": [{ "type": "text", "text": "以后给订户写预告，先讲变化。" }]
+          },
+          {
+            "type": "agentMessage",
+            "id": "example-reply-1",
+            "text": "我会把订户关心的变化写在开头。"
+          }
+        ]
+      },
+      {
+        "id": "01900000-0003-7000-8000-000000000003",
+        "status": "completed",
+        "itemsView": "full",
+        "items": [
+          {
+            "type": "userMessage",
+            "id": "example-input-2",
+            "content": [{ "type": "text", "text": "这次先讲地点。" }]
+          }
+        ]
+      }
+    ]
+  }
+}

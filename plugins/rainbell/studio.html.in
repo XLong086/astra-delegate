@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Rainbell 雨铃 · 代理人实验室</title>
+<style>
+:root{--ink:#162e31;--muted:#526868;--line:#d9e2da;--accent:#03665b;--paper:#fafbf6;--faint:#e2efe7;--sun:#ffdda3}
+*{box-sizing:border-box}body{margin:0;background:#f0f3ec;color:var(--ink);font:15px/1.68 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+main{width:min(1140px,92%);margin:auto}header,.flex,.bar,.row,.case,nav{display:flex;align-items:center;gap:12px}header,.bar{justify-content:space-between;flex-wrap:wrap}header{border-bottom:1px solid #cdd7ce;padding:22px 0 18px}header strong{font:600 22px Georgia,serif;letter-spacing:-.6px}header small{font-size:12px;color:var(--muted)}.mark{width:36px;height:36px}button{color:inherit;font:inherit;font-weight:550;font-size:14px;line-height:1.35;padding:11px 14px;border-radius:9px;cursor:pointer;background:transparent;border:1px solid transparent;min-height:41px}button:focus-visible{outline:3px solid #e4933d;outline-offset:3px}button:hover{background:#e1eae0}button:disabled{opacity:.55;cursor:default}.reset{color:var(--accent);border:1px solid #bbd0c5}h1,h2,h3,p{margin:0}h1{font-family:Georgia,"Songti SC",serif;font-size:clamp(28px,3.45vw,45px);letter-spacing:-.03em;line-height:1.3;margin:6px 0 10px}h2{font-size:20px;line-height:1.35}h3{font-size:16px}p{color:var(--muted)}.sub{font:600 11px/1.6 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.6px;color:var(--accent)}.intro{padding:34px 0 24px}.case{flex-wrap:wrap;gap:4px;padding:4px;background:#e1e8de;border-radius:12px}.case button{padding:9px 15px;min-height:38px}.case [aria-pressed=true]{background:var(--paper);box-shadow:0 2px 5px #34543010}
+.grid{display:grid;grid-template-columns:1fr 1.07fr;gap:18px;align-items:start}.card{border:1px solid var(--line);background:var(--paper);border-radius:20px;padding:26px;min-width:0}.card .sub{margin-bottom:6px}.line{height:1px;background:var(--line);margin:18px 0}.toggle{display:flex;align-items:center;gap:10px;background:#e6ebe3;border-radius:24px;padding:8px 14px}.toggle i{display:block;width:34px;height:20px;border-radius:16px;background:#738682;padding:3px;transition:background .2s}.toggle i:before{content:"";display:block;width:14px;height:14px;border-radius:50%;background:white;transition:transform .2s}.toggle[aria-checked=true]{color:var(--accent);background:var(--faint)}.toggle[aria-checked=true] i{background:var(--accent)}.toggle[aria-checked=true] i:before{transform:translateX(14px)}.msg{display:grid;grid-template-columns:42px 1fr;gap:12px;padding:10px 0;align-items:start}.who{display:block;background:#e2eee3;color:#256154;text-align:center;font-size:13px;border-radius:7px;line-height:26px}.ai{background:#e8e7ef;color:#56516e}
+.detail{font-size:13px;color:var(--muted);display:block;margin-top:3px}.box{margin:12px 0 0;padding:18px;background:#e9f1e9;border-radius:12px}.box p{font-size:14px;margin:7px 0 0}.actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px}.primary{background:var(--accent);color:white}.primary:hover{background:#034b43}.outline{border-color:#b8ccc1;color:#205d55}.warn{color:#8a4836}.task{font-size:18px;line-height:1.55;min-height:64px;margin:14px 0 18px;font-weight:550}.dark{background:#103c3a;color:#fffef5;border-radius:14px;padding:22px;min-height:206px}.dark .sub{color:#b4dcca}.dark p{color:#dbebe4;line-height:1.7;margin-top:9px}.dark strong{color:var(--sun)}.dark h2{font-size:21px}nav{display:grid;gap:5px;grid-template-columns:repeat(4,1fr);margin:16px 0 12px}nav button{padding:10px 3px;background:#e8ede7}nav [aria-pressed=true]{background:#103c3a;color:white}.labels{display:flex;gap:8px;flex-wrap:wrap;margin:7px 0}.labels button{background:none;padding:5px 10px;font-size:13px;border-radius:17px;min-height:32px;border-color:#cbd6ca}.labels [aria-pressed=true]{background:var(--faint);border-color:var(--accent);color:var(--accent)}
+.trail{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:23px 0 0;padding:20px 3px;border-top:1px solid #cbd7ca}.trail p{font-size:14px;margin-top:4px}footer{margin:0 0 30px;font-size:12px;color:var(--muted)}[hidden]{display:none!important}.tiny{font-size:12px;border-bottom:1px dashed #b2c4b4}details{font-size:13px;margin:10px 0 0;color:var(--muted)}summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+@media(max-width:950px){.grid{grid-template-columns:1fr 1fr}.card{padding:18px}.intro{gap:18px;align-items:start}.task{font-size:17px}nav button{font-size:13px}}@media(max-width:790px){.grid,.trail{grid-template-columns:1fr}.card{padding:18px}.intro{padding:23px 0 17px}.trail{gap:12px}.dark{min-height:0;padding:17px}header small{display:none}.task{min-height:0}.case{width:100%}.case button{padding:8px 4px;flex:1}main{width:min(94%,590px)}.row{flex-wrap:wrap}.msg{font-size:14px;padding:8px 0}.bar h2{font-size:18px}header{padding:13px 0}.reset{font-size:13px;padding:8px}.sub{font-size:10px}.box{padding:14px}.card .bar{gap:7px}h1{font-size:29px}}@media(max-width:375px){.card{padding:13px}header strong{font-size:19px}.toggle{padding:6px 8px}nav button{font-size:12px}.bar h2{font-size:16px}.intro p{font-size:14px}}
+</style>
+<main>
+<header><div class="flex"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#075b52"/><path d="M20 5c-3 5-10 11-10 18l-2 4h24l-2-4C30 16 23 10 20 5Z" fill="#f9f4d7"/><path d="M16 29a4 4 0 0 0 8 0Z" fill="#ffbf63"/><path d="M14 21q0-4 4-8" stroke="#1a7665" stroke-width="2" stroke-linecap="round" fill="none"/></svg><strong>Rainbell · 雨铃</strong><small>本地实验　/　0.2 α1</small></div><button class="reset" id="reset">↺　重置体验</button></header>
+<div class="intro bar"><div><div class="sub">Decision lab　/　虚构案例回放</div><h1>让它学习，何时帮忙由你定。</h1><p>先整理一段对话，确认一条习惯。再换个任务，看它会不会提出不同意见。</p></div>
+<div class="case" id="cases" aria-label="选择示例"></div></div>
+<div class="grid">
+<section class="card">
+<div class="bar"><div><div class="sub">01　/　过去的对话</div><h2>允许它从这里学习吗？</h2></div><button id="learn" role="switch" aria-checked="false" class="toggle"><i></i><span>学习关</span></button></div>
+<div class="line"></div><div id="msgs"></div>
+<div class="box" aria-live="polite"><h3 id="status"></h3><p id="why"></p><div class="actions"><button class="primary" id="next"></button><button class="outline" id="wait">暂不确认</button><button class="outline warn" id="forget">忘记这条</button></div></div>
+<span class="detail" id="foot"></span>
+</section>
+<section class="card">
+<div class="sub">02　/　这一次的委托</div><h2>请代理人参与多少？</h2><div id="scope" class="labels"></div>
+<div class="task" id="task"></div>
+<nav aria-label="本次参与方式" id="modes"></nav>
+<div class="dark" aria-live="polite" id="answer"></div>
+<div id="tip" class="detail"></div>
+<details><summary>查看引擎结果（已省略记录编号）</summary><pre id="response"></pre></details>
+</section>
+</div>
+<div class="trail"><div><h3>先自己选一次</h3><p>保持「自己来」，开启学习。代理人不会主动读出你的习惯。</p></div><div><h3>再让它唱一次反调</h3><p>确认习惯后关掉学习，切到「合伙人」。比较本次建议与过去选择。</p></div><div><h3>最后改一次主意</h3><p>重新开启学习，加入不同的长期选择。看旧结论何时停用，再试试遗忘与重导。</p></div></div>
+<footer>离线体验 · 使用 Python 与 SQLite 在虚构数据上跑出的结果。页面只切换本地回放，理由和草稿为预写示例，不连接模型或真实数据库。刷新即重置。</footer>
+</main>
+<script>
+'use strict';
+const data=/*DATA*/;
+const el=id=>document.getElementById(id);
+let index=0,step='empty',on=false,same=true,mode='off',hold=false,early=false;
+function choose(id,items,current,cb){
+ const panel=el(id); if(panel.children.length!==items.length)panel.replaceChildren(...items.map(()=>document.createElement('button')));
+ items.forEach(([key,label],i)=>{const b=panel.children[i];b.textContent=label;b.setAttribute('aria-pressed',key===current);b.onclick=()=>{cb(key);draw()}});
+}
+function reset(){step='empty';on=false;same=true;mode='off';hold=false;early=false}
+function learn(){on=!on;if(on&&step==='empty')step='pending';draw()}
+el('learn').onclick=learn;
+el('reset').onclick=()=>{reset();draw()};
+el('next').onclick=()=>{
+ if(step==='empty'||(!on&&step==='active'))return learn();
+ if(step==='pending'){step='active';hold=false}
+ else if(step==='active')step='conflict';
+ else if(step==='conflict'){step='changed';hold=false}
+ else reset();
+ draw()
+};
+el('wait').onclick=()=>{hold=!hold;draw()};
+el('forget').onclick=()=>{early=step==='active';step='forgotten';on=true;draw()};
+function draw(){
+ const c=data[index],w=step==='changed',lost=step==='forgotten',updated=w||step==='conflict'||(lost&&!early);
+ choose('cases',data.map((item,i)=>[i,item.name]),index,i=>{if(i!==index){index=i;reset()}});
+ choose('modes',[['off','自己来'],['assist','给建议'],['draft','拟草稿'],['partner','合伙人']],mode,k=>mode=k);
+ choose('scope',[[true,c.ctx+' · 同条件'],[false,c.other+' · 换条件']],same,k=>same=k);
+ el('learn').setAttribute('aria-checked',on);el('learn').querySelector('span').textContent=on?'学习开':'学习关';
+ const notes=['本人明确选择','助手建议，不学','仅此一次，不学','本人提出新选择'];
+ el('msgs').innerHTML=c.lines.slice(0,updated?4:3).map((line,i)=>'<div class="msg"><span class="who '+(i===1?'ai':'')+'">'+(i===1?'AI':'本人')+'</span><div>'+line+'<span class="detail">'+(step==='empty'?'':notes[i])+'</span></div></div>').join('');
+ const config={
+ empty:['尚未读取示例','选择开启后，仅整理这三句虚构对话。','开启学习并整理'],
+ pending:['待确认 · '+c.normal,'提取出一条候选。只在「'+c.name+' / '+c.ctx+'」生效，需要你先确认。','确认这条习惯'],
+ active:['已确认 · '+c.normal,'现在可以试试「合伙人」。也可以模拟下次改变主意。',on?'加入一条不同的选择':'重新开启学习'],
+ conflict:['出现分歧，暂停沿用旧选择','过去是「'+c.normal+'」，这次提出「'+c.exception+'」。确认后旧版会退出使用。','改用新选择'],
+ changed:['已更新 · '+c.exception,'旧版已停用，下一次查询将只返回新版。','重做本例'],
+ forgotten:['已移除，重新整理后仍为空','同一项目的相同标准化选择已被拦截。原始对话继续保留在来源中。','重做本例']
+ }[step];
+ el('status').textContent=config[0];el('why').textContent=config[1];el('next').textContent=config[2];
+ el('wait').hidden=!['pending','conflict'].includes(step);el('wait').textContent=hold?'继续审核':'暂不确认';
+ el('next').hidden=hold;el('forget').hidden=!(step==='active'||w)||!on;
+ el('forget').textContent=w?'忘记两版并重导':'忘记并重导';
+ el('foot').textContent=on?'仅整理选定来源。代理人仍由你手动调用。':'学习关闭。已有的确认记录仍可按需查询。';
+ el('task').textContent=same?c.task:('如果同一个项目改为面向「'+c.other+'」，还能照搬之前的决定吗？');
+ const res=step==='empty'?{mode,read:false,prediction:null,reason:'empty_demo'}:c.results[(lost&&early)?'forgotten_early':step][Number(on)+''+Number(same)+mode];
+ let title,copy,mark;
+ if(mode==='off'){
+  mark='自主模式';title='这轮由你来。';copy='你可以继续和原来的 AI 沟通。雨铃不查询偏好，也不会往对话里加入意见。';
+ }else if(!res.prediction){
+  mark='没有代选';title=res.reason==='needs_review'?'等你决定采用哪一条。':'没有可用的个人依据。';
+  copy=!same?'适用条件变了。即使主题相同，也不能把「'+c.ctx+'」的习惯直接套给「'+c.other+'」。':res.reason==='needs_review'?'有待确认的选择。确认前，旧建议也不会自动生效。':lost?'即使把旧句换一个编号再导入，这条选择也没有重新生效。':'请先在学习区确认一条可用的习惯。';
+ }else if(mode==='partner'){
+  mark=res.comparison==='differ'?'两种判断不同':'两种判断一致';
+  title='这次建议'+res.independent+'。';copy='按原习惯，你会<strong>'+res.prediction+'</strong>。'+c.because;
+ }else if(mode==='draft'){
+  mark='可修改的草稿示例';title='按你的习惯，'+res.prediction+'。';copy=w?c.alt:c.draft;
+ }else{
+  mark='仅提供参考';title='你之前选过「'+res.prediction+'」。';copy='依据是你在这个项目里明确确认过的选择。一次性的例外和 AI 给出的建议都不在其中。';
+ }
+ el('answer').innerHTML='<div class="sub">'+mark+'</div><h2>'+title+'</h2><p>'+copy+'</p>';
+ el('response').textContent=step==='empty'?'尚未运行示例。':JSON.stringify(res,null,2);
+ el('tip').textContent=mode==='partner'?'演示先给定独立建议，再读取习惯。两者不同时，由你决定。':'只影响本次回放。没有发送、发布或修改外部内容的权限。';
+}
+draw();
+</script></html>

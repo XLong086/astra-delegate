@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "rainbell",
+  "version": "0.2.0-alpha.1",
+  "description": "Rainbell · 雨铃 离线实验。仅显式调用，按项目读取一条已确认的判断。"
+}
