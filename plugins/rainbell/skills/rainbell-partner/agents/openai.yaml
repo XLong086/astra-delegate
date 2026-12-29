@@ -1,0 +1,6 @@
+interface:
+  display_name: "Rainbell 雨铃 · 判断实验"
+  short_description: "按需对照个人判断。仅限虚构样本，默认不调用。"
+  default_prompt: "用 $rainbell-partner 在临时目录演示虚构样本。"
+policy:
+  allow_implicit_invocation: false
