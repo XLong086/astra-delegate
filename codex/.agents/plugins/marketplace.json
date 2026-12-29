@@ -1,0 +1,14 @@
+{
+  "name": "rainbell-pilot",
+  "interface": {
+    "displayName": "Rainbell · 雨铃试用"
+  },
+  "plugins": [
+    {
+      "name": "rainbell-live",
+      "source": {"source": "local", "path": "./plugins/rainbell-live"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Productivity"
+    }
+  ]
+}
