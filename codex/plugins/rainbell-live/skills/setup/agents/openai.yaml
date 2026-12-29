@@ -1,0 +1,6 @@
+interface:
+  display_name: "雨铃 · 设置与管理"
+  short_description: "首次启用、检查、暂停、恢复或遗忘项目。"
+  default_prompt: "使用 $rainbell-live:setup，先说明数据处理范围，再征求启用意见。"
+policy:
+  allow_implicit_invocation: true
