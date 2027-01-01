@@ -12,8 +12,8 @@ using Screen = System.Windows.Forms.Screen;
 [assembly: AssemblyTitle("雨铃 · Rainbell")]
 [assembly: AssemblyProduct("Rainbell")]
 [assembly: AssemblyDescription("Rainbell floating project panel for Windows")]
-[assembly: AssemblyVersion("0.3.0.4")]
-[assembly: AssemblyInformationalVersion("0.3.0-alpha.4")]
+[assembly: AssemblyVersion("0.3.0.5")]
+[assembly: AssemblyInformationalVersion("0.3.0-alpha.5")]
 
 namespace Rainbell
 {

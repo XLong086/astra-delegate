@@ -13,7 +13,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from urllib.parse import quote
 
 if sys.platform != "darwin" or sys.version_info < (3, 9):
     sys.exit("需要 macOS 和 Python 3.9 或更高版本。")
@@ -54,7 +53,7 @@ def content(folder):
         directory = BUNDLE / "skills" / skill
         files += [directory / "SKILL.md", directory / "agents/openai.yaml"]
     files += [BUNDLE / "scripts" / (name + ".py") for name in (
-        "bank", "board", "host", "projects", "rainbell", "screening", "signals", "source", "study"
+        "bank", "board", "host", "consent", "global_rules", "onboarding", "projects", "rainbell", "screening", "signals", "source", "study"
     )]
     check(RUNNER in files, "安装包不完整。请先完整解压。")
     out = {}
@@ -66,6 +65,7 @@ def content(folder):
 
 
 PREVIOUS_VERSIONS = {
+    "0.3.0-alpha.4": "2cd37639c572702127c180bb523e3921da9bd8181f6459e21bd095920279b020",
     "0.3.0-alpha.3": "fc5cb81e08405100b1f79d9d5e9bd9c6060b89758c6f840d371dcb1c1006d761",
     "0.3.0-alpha.1": "ed5852d3860ea2c28ec076dd32ce435ddb6a3592d97040f1739cf4b4c61e1627",
     "0.3.0-alpha.2": "b4f33a03ee4a16d3d645793d605d1117ac33161a1d99c75f05a686d501a33a5d",
@@ -180,22 +180,13 @@ def install():
             if not record:
                 activate(version)
             validate(installed(), version)
+        cache = Path.home() / ".codex/plugins/cache" / MARKET / PLUGIN / version
+        check(snapshot(cache) == {k.relative_to(BUNDLE): v for k, v in files.items() if BUNDLE in k.parents},
+              "插件缓存与安装包不符。已停止设置。")
         state = run(sys.executable, "-I", "-B", str(ROOT / RUNNER), "status")
-        if state["initialized"]:
-            if state.get("thread") and state.get("task"):
-                print("已安装并绑定，保留原有对话、每日任务和启停状态。")
-            else:
-                print("已安装。此前设置尚未绑定，请在原来的雨铃设置对话中继续，不重复开启。")
-            return
-        opened = BASE / "setup-opened"
-        if opened.exists():
-            print("已打开过设置草稿。请在雨铃设置对话中继续。若已关闭，可在 Codex 的雨铃插件页点“设置”。")
-            return
-        print("雨铃已安装。请在新对话中阅读授权说明，同意后按一次发送。未发送就不会开始研读。", flush=True)
-        url = "codex://new?prompt=" + quote(DRAFT, safe="")
-        result = subprocess.run(["/usr/bin/open", url], cwd=BASE, stdin=subprocess.DEVNULL, timeout=15)
-        check(result.returncode == 0, "未能打开 Codex。请在桌面端的雨铃插件页点“设置”。")
-        opened.touch(mode=0o600, exist_ok=False)
+        sys.path.insert(0, str(ROOT / RUNNER.parent))
+        import onboarding
+        onboarding.start(BASE, state, DRAFT)
 
 
 try:

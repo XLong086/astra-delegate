@@ -8,9 +8,9 @@
 | **跨对话持续学习** | 换个对话说“继续海岸图鉴”。当 Codex 调用接续技能，并且能唯一匹配到活跃项目时，雨铃会带回目标、上次进展和待核实事项。 |
 | **自动识别和推进长期项目** | 雨铃把多次推进的项目和一次性任务分开。定时更新发现新进展后，它最多挑一件值得做的事，在你授权的范围内核对资料或准备本地草稿。 |
 
-**[下载 Windows 版](https://github.com/XLong086/rainbell/releases/download/v0.3.0-alpha.4/Rainbell-Codex-Windows-0.3.0-alpha.4.zip)**　·　**[下载 macOS 版](https://github.com/XLong086/rainbell/releases/download/v0.3.0-alpha.4/Rainbell-Codex-macOS-0.3.0-alpha.4.zip)**　·　[版本与校验值](https://github.com/XLong086/rainbell/releases/tag/v0.3.0-alpha.4)　·　[English](#english)
+**[下载 Windows 版](https://github.com/XLong086/rainbell/releases/download/v0.3.0-alpha.5/Rainbell-Codex-Windows-0.3.0-alpha.5.zip)**　·　**[下载 macOS 版](https://github.com/XLong086/rainbell/releases/download/v0.3.0-alpha.5/Rainbell-Codex-macOS-0.3.0-alpha.5.zip)**　·　[版本与校验值](https://github.com/XLong086/rainbell/releases/tag/v0.3.0-alpha.5)　·　[English](#english)
 
-> v0.3.0-alpha.4 公开试用。使用已登录的 Codex，会消耗模型额度，无需部署本地模型。请先阅读[安装与隐私说明](codex/README.md)。
+> v0.3.0-alpha.5 公开试用。使用已登录的 Codex，会消耗模型额度，无需部署本地模型。请先阅读[安装与隐私说明](codex/README.md)。
 
 ![雨铃本机看板。虚构的海岸图鉴项目汇集四段对话，标出尚待核对的两处坐标。](docs/rainbell-board.png)
 
@@ -25,7 +25,14 @@
 | [Windows 11](windows/README.md) | 使用 Microsoft Store 版 Codex，双击 `Install.cmd` | 双击 `Rainbell.exe`，在只读浮台切换长期项目和一次任务 |
 | macOS | 双击 `安装雨铃.command` | 在 Codex 里说“打开雨铃项目看板” |
 
-安装器尝试打开一段带授权草稿的新对话。没有自动打开时，可从 Codex 的雨铃插件页进入“设置”。阅读草稿，同意后按一次发送。仅安装不会研读历史。
+首次安装会出现两个独立选项。可以都选、只选一项，或点「暂不启用」。
+
+| 选项 | 确认后会发生什么 |
+| --- | --- |
+| **学习历史对话，每天更新** | 默认勾选。打开一份 Codex 授权草稿。你亲自发送后才开始初次学习和设置每日更新，使用当前模型额度。 |
+| **接入 Codex 全局规则** | 默认不勾选。确认后立即备份已有规则，在生效的全局指令文件里加入雨铃段落。新对话按需接续，普通问题跳过。 |
+
+只选全局规则不会读取聊天或创建定时任务。需要学习已启用且每日任务有效，才会查询相应摘要。只选学习不会修改全局规则，仍可使用接续技能。未弹出草稿或想更改选择时，在 Codex 的雨铃插件页点「设置」。[查看权限、撤销与升级说明](codex/README.md#启用)。
 
 Codex 在「雨铃 · 项目进展」里完成首次整理，建立每天北京时间 18 点运行的本机任务。请从首次简报确认研读范围、待处理量和任务状态。
 
@@ -70,6 +77,6 @@ python -X utf8 -B -m unittest discover  # macOS 使用 python3
 
 **Rainbell** is an experimental plugin for Codex on Windows and macOS. It learns from eligible local conversations, carries project context across chats, and identifies a small next step for ongoing projects. The daily check can review materials or draft locally within the permission you grant.
 
-[Download for Windows](https://github.com/XLong086/rainbell/releases/download/v0.3.0-alpha.4/Rainbell-Codex-Windows-0.3.0-alpha.4.zip) or [download for macOS](https://github.com/XLong086/rainbell/releases/download/v0.3.0-alpha.4/Rainbell-Codex-macOS-0.3.0-alpha.4.zip). Extract the whole archive, then run `Install.cmd` on Windows (Microsoft Store Codex) or `安装雨铃.command` on macOS. Python 3.9+ is required. Review the consent draft before sending it. Setup is in Chinese. Filtered text is sent to your signed-in Codex model and consumes quota. Summaries are stored locally in plaintext. On Windows, open `Rainbell.exe` for the optional read-only panel. It hides details by default.
+[Download for Windows](https://github.com/XLong086/rainbell/releases/download/v0.3.0-alpha.5/Rainbell-Codex-Windows-0.3.0-alpha.5.zip) or [download for macOS](https://github.com/XLong086/rainbell/releases/download/v0.3.0-alpha.5/Rainbell-Codex-macOS-0.3.0-alpha.5.zip). Extract the whole archive, then run `Install.cmd` on Windows (Microsoft Store Codex) or `安装雨铃.command` on macOS. Python 3.9+ is required. Choose history learning, global Codex guidance, both or neither. History learning starts only after you send the consent draft. Global guidance is off by default. Opting in adds a removable section to the active global instructions file and backs up any existing file. Setup is in Chinese. Filtered text is sent to your signed-in Codex model and consumes quota. Summaries are stored locally in plaintext. On Windows, open `Rainbell.exe` for the optional read-only panel. It hides details by default.
 
 [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE) · [Releases](https://github.com/XLong086/rainbell/releases)
